@@ -25,28 +25,20 @@
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow:hidden}
 #app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
-
-/* Header */
 .hdr{background:var(--sky);padding:14px 20px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(47,123,246,.25);flex-shrink:0;position:relative;z-index:10}
 .hdr-ck{font-family:Modak,sans-serif;font-size:26px;letter-spacing:2px;line-height:1;color:light-dark(#14213D,#fff);-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill}
 .hdr-sub{font:600 10px Fredoka;letter-spacing:3.5px;text-transform:uppercase;color:var(--deep);opacity:.65;padding-left:1px}
 .hdr-badge{background:var(--blue);color:#fff;font:600 11px Fredoka;padding:5px 12px;border-radius:999px;cursor:pointer;border:none}
-
-/* Content */
 .tabs{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .tab{display:none;padding:20px 16px 24px;min-height:100%}
 .tab.active{display:block}
 .sect-head{margin-bottom:18px}
 .sect-head h2{font:600 24px Fredoka;margin-bottom:3px}
 .sect-head p{font-size:14px;color:var(--muted)}
-
-/* Bottom nav */
 .nav{flex-shrink:0;background:var(--cloud);border-top:1.5px solid var(--border);display:flex;padding-bottom:var(--safe-b);box-shadow:0 -4px 24px rgba(0,0,0,.07);position:relative;z-index:10}
 .nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px 11px;border:none;background:transparent;cursor:pointer;color:var(--muted);font:600 11px Fredoka;letter-spacing:.2px;transition:color .15s}
 .nb.on{color:var(--blue)}
 .nb svg{width:22px;height:22px}
-
-/* Merch */
 .merch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:var(--soft);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:7px}
 .card svg{width:100%;height:auto;display:block;border-radius:10px}
@@ -59,8 +51,6 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .badge{font:600 11px Fredoka;padding:2px 9px;border-radius:999px;display:inline-block;margin-bottom:2px}
 .badge.ltd{background:#FF9ECD;color:#6B1A3A}
 .badge.sn{background:#C4B5FD;color:#2E1065}
-
-/* Events */
 .ev-card{background:var(--soft);border-radius:18px;padding:16px;display:flex;gap:14px;margin-bottom:12px}
 .ev-cal{background:var(--blue);color:#fff;border-radius:12px;padding:8px 10px;text-align:center;min-width:50px;flex-shrink:0}
 .ev-cal .mo{font:600 10px Fredoka;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
@@ -71,14 +61,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .apply-btn{border:none;cursor:pointer;font:600 14px Fredoka;padding:9px 20px;border-radius:999px;background:var(--blue);color:#fff;transition:all .2s}
 .apply-btn.applied{background:light-dark(#D1FAE5,#1A3A2E);color:light-dark(#065F46,#6EE7B7);cursor:default}
 .apply-btn.denied{background:light-dark(#FFE4E1,#3A1A1A);color:light-dark(#991B1B,#FCA5A5);cursor:default}
-
-/* Photos */
 .photo-grid{columns:2;gap:10px}
 .photo-tile{break-inside:avoid;border-radius:14px;overflow:hidden;margin-bottom:10px;cursor:pointer;position:relative}
 .photo-tile svg{display:block;width:100%}
 .photo-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(10,15,40,.62));color:#fff;font:600 11px Fredoka;padding:18px 10px 8px;letter-spacing:.2px}
-
-/* Account */
 .av{width:68px;height:68px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font:600 26px Fredoka;color:#fff;margin:0 auto 14px}
 .prof-hdr{text-align:center;margin-bottom:22px}
 .prof-hdr h2{font:600 20px Fredoka}
@@ -92,9 +78,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .fg label{display:block;font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;margin-bottom:5px}
 .fg input{width:100%;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font:16px Fredoka;color:var(--ink);outline:none;transition:border-color .15s}
 .fg input:focus{border-color:var(--blue)}
+.zip-hint{font-size:12px;color:var(--muted);margin-top:5px;min-height:16px;padding-left:2px}
 .save-btn{width:100%;background:var(--blue);color:#fff;font:600 17px Fredoka;padding:13px;border-radius:999px;border:none;cursor:pointer;margin-top:4px}
-
-/* Modal */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .modal-overlay.open{opacity:1;pointer-events:all}
 .modal{background:var(--bg);border-radius:24px 24px 0 0;padding:24px 20px 32px;width:100%;max-width:430px;max-height:90dvh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
@@ -103,19 +88,18 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .modal .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
 .modal .fg textarea{width:100%;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font:16px Fredoka;color:var(--ink);outline:none;resize:none;height:90px;transition:border-color .15s}
 .modal .fg textarea:focus{border-color:var(--blue)}
+.char-count{font-size:11px;text-align:right;margin-top:4px;color:var(--muted);min-height:16px}
+.char-count.warn{color:#EF4444}
 .modal-btns{display:flex;gap:10px;margin-top:16px}
 .modal-cancel{flex:1;background:var(--soft);color:var(--ink);font:600 16px Fredoka;padding:13px;border-radius:999px;border:none;cursor:pointer}
 .modal-submit{flex:2;background:var(--blue);color:#fff;font:600 16px Fredoka;padding:13px;border-radius:999px;border:none;cursor:pointer}
 .modal-submit:disabled{opacity:.5;cursor:default}
-
-/* Toast */
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:#14213D;color:#fff;padding:10px 22px;border-radius:999px;font:600 14px Fredoka;z-index:999;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 <div id="app">
-
 <header class="hdr">
   <div>
     <div class="hdr-ck">cloud kids</div>
@@ -123,37 +107,23 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
   </div>
   <button class="hdr-badge" onclick="switchTab('merch')">Shop now</button>
 </header>
-
 <div class="tabs">
 
-<!-- MERCH -->
 <section class="tab active" id="tab-merch">
-  <div class="sect-head">
-    <h2>The hoodies</h2>
-    <p>51% of profits bring joy to kids in the hospital.</p>
-  </div>
+  <div class="sect-head"><h2>The hoodies</h2><p>51% of profits bring joy to kids in the hospital.</p></div>
   <div class="merch-grid" id="merch-grid"></div>
 </section>
 
-<!-- EVENTS -->
 <section class="tab" id="tab-events">
-  <div class="sect-head">
-    <h2>Events</h2>
-    <p>Apply to join us at the hospital and bring joy in person.</p>
-  </div>
-  <div id="events-list"></div>
+  <div class="sect-head"><h2>Events</h2><p>Apply to join us at the hospital and bring joy in person.</p></div>
+  <div id="events-list"><div style="text-align:center;padding:32px;color:var(--muted)">Loading events...</div></div>
 </section>
 
-<!-- PHOTOS -->
 <section class="tab" id="tab-photos">
-  <div class="sect-head">
-    <h2>Photos</h2>
-    <p>Moments from the community.</p>
-  </div>
+  <div class="sect-head"><h2>Photos</h2><p>Moments from the community.</p></div>
   <div class="photo-grid" id="photo-grid"></div>
 </section>
 
-<!-- ACCOUNT -->
 <section class="tab" id="tab-account">
   <div class="prof-hdr">
     <div class="av" id="av">CK</div>
@@ -171,12 +141,15 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
   </div>
   <div class="fg"><label>Email</label><input id="f-email" type="email" placeholder="you@example.com"></div>
   <div class="fg"><label>Phone</label><input id="f-phone" type="tel" placeholder="(000) 000-0000"></div>
-  <div class="fg"><label>Zip Code</label><input id="f-zip" type="text" inputmode="numeric" maxlength="5" placeholder="00000"></div>
+  <div class="fg">
+    <label>Zip Code</label>
+    <input id="f-zip" type="text" inputmode="numeric" maxlength="5" placeholder="00000" oninput="lookupZip(this.value,'f-zip-city')">
+    <div class="zip-hint" id="f-zip-city"></div>
+  </div>
   <button class="save-btn" onclick="saveProfile()">Save profile</button>
 </section>
 
 </div>
-
 <nav class="nav">
   <button class="nb on" id="nav-merch" onclick="switchTab('merch')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
@@ -208,8 +181,16 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     </div>
     <div class="fg"><label>Email</label><input id="m-email" type="email" placeholder="you@example.com"></div>
     <div class="fg"><label>Phone</label><input id="m-phone" type="tel" placeholder="(000) 000-0000"></div>
-    <div class="fg"><label>Zip Code</label><input id="m-zip" type="text" inputmode="numeric" maxlength="5" placeholder="00000"></div>
-    <div class="fg"><label>Why do you want to come?</label><textarea id="m-note" placeholder="Tell us a little about yourself and why this matters to you..."></textarea></div>
+    <div class="fg">
+      <label>Zip Code</label>
+      <input id="m-zip" type="text" inputmode="numeric" maxlength="5" placeholder="00000" oninput="lookupZip(this.value,'m-zip-city')">
+      <div class="zip-hint" id="m-zip-city"></div>
+    </div>
+    <div class="fg">
+      <label>Why do you want to come?</label>
+      <textarea id="m-note" maxlength="500" oninput="updateCharCount(this,'m-char-count')" placeholder="Tell us a little about yourself and why this matters to you..."></textarea>
+      <div class="char-count" id="m-char-count">0 / 500</div>
+    </div>
     <div class="modal-btns">
       <button class="modal-cancel" onclick="closeModalDirect()">Cancel</button>
       <button class="modal-submit" id="modal-submit" onclick="submitApplication()">Submit Application</button>
@@ -227,7 +208,6 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentEventId = null;
 let currentEventName = null;
 
-// Tab switching
 function switchTab(tab){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
@@ -236,26 +216,46 @@ function switchTab(tab){
   document.querySelector('.tabs').scrollTop=0;
 }
 
-// Profile (localStorage)
+// Zip lookup
+async function lookupZip(zip, outId) {
+  const el = document.getElementById(outId);
+  if (!el) return;
+  if (zip.length !== 5 || !/^\d{5}$/.test(zip)) { el.textContent=''; return; }
+  el.textContent='Looking up...';
+  try {
+    const r = await fetch(`https://api.zippopotam.us/us/${zip}`);
+    if (!r.ok) { el.textContent=''; return; }
+    const d = await r.json();
+    el.textContent = `${d.places[0]['place name']}, ${d.places[0]['state abbreviation']}`;
+  } catch { el.textContent=''; }
+}
+
+// Char counter
+function updateCharCount(el, countId) {
+  const len = el.value.length;
+  const out = document.getElementById(countId);
+  out.textContent = `${len} / 500`;
+  out.classList.toggle('warn', len >= 450);
+}
+
+// Profile
 function loadProfile(){
   const p=JSON.parse(localStorage.getItem('ck_profile')||'{}');
   if(p.first) document.getElementById('f-first').value=p.first;
   if(p.last) document.getElementById('f-last').value=p.last;
   if(p.email) document.getElementById('f-email').value=p.email;
   if(p.phone) document.getElementById('f-phone').value=p.phone;
-  if(p.zip) document.getElementById('f-zip').value=p.zip;
+  if(p.zip){ document.getElementById('f-zip').value=p.zip; lookupZip(p.zip,'f-zip-city'); }
   updateProfileHeader(p);
   updateStats();
 }
 
 function updateProfileHeader(p){
-  const first=p.first||'';
-  const last=p.last||'';
+  const first=p.first||''; const last=p.last||'';
   const name=(first+' '+last).trim();
   document.getElementById('dname').textContent=name||'Your Profile';
   document.getElementById('demail').textContent=p.email||'Fill in your info below';
-  const initials=((first[0]||'')+(last[0]||'')).toUpperCase()||'CK';
-  document.getElementById('av').textContent=initials;
+  document.getElementById('av').textContent=((first[0]||'')+(last[0]||'')).toUpperCase()||'CK';
 }
 
 function saveProfile(){
@@ -279,6 +279,81 @@ function updateStats(){
   document.getElementById('stat-approved').textContent=approved;
 }
 
+function getApplied(){ return JSON.parse(localStorage.getItem('ck_applied')||'{}'); }
+
+// Events from Supabase
+async function loadEvents(){
+  const { data, error } = await sb.from('events').select('*').eq('active',true).order('day');
+  if(error || !data){ document.getElementById('events-list').innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">Could not load events.</div>'; return; }
+  renderEvents(data);
+}
+
+function renderEvents(evts){
+  const applied=getApplied();
+  if(!evts.length){ document.getElementById('events-list').innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">No upcoming events yet.</div>'; return; }
+  document.getElementById('events-list').innerHTML=evts.map(e=>{
+    const st=applied[e.id];
+    let btnHtml='';
+    if(st==='approved') btnHtml=`<button class="apply-btn applied" disabled>✓ Approved</button>`;
+    else if(st==='denied') btnHtml=`<button class="apply-btn denied" disabled>Not selected</button>`;
+    else if(st==='pending') btnHtml=`<button class="apply-btn applied" disabled>Applied ✓</button>`;
+    else btnHtml=`<button class="apply-btn" onclick="openModal('${e.id}',${JSON.stringify(e.name)})">Apply</button>`;
+    return `<div class="ev-card">
+  <div class="ev-cal"><div class="mo">${e.month}</div><div class="dy">${e.day}</div></div>
+  <div class="ev-info">
+    <h3>${e.name}</h3>
+    <div class="wh">📍 ${e.location}</div>
+    <div class="bl">${e.description}</div>
+    ${btnHtml}
+  </div>
+</div>`;
+  }).join('');
+}
+
+// Modal
+function openModal(eventId, eventName){
+  const p=JSON.parse(localStorage.getItem('ck_profile')||'{}');
+  currentEventId=eventId; currentEventName=eventName;
+  document.getElementById('modal-title').textContent='Apply: '+eventName;
+  document.getElementById('m-first').value=p.first||'';
+  document.getElementById('m-last').value=p.last||'';
+  document.getElementById('m-email').value=p.email||'';
+  document.getElementById('m-phone').value=p.phone||'';
+  document.getElementById('m-zip').value=p.zip||'';
+  document.getElementById('m-zip-city').textContent='';
+  document.getElementById('m-note').value='';
+  document.getElementById('m-char-count').textContent='0 / 500';
+  document.getElementById('m-char-count').classList.remove('warn');
+  document.getElementById('modal-submit').disabled=false;
+  document.getElementById('modal-submit').textContent='Submit Application';
+  document.getElementById('modal-overlay').classList.add('open');
+  if(p.zip) lookupZip(p.zip,'m-zip-city');
+}
+
+function closeModal(e){ if(e.target===document.getElementById('modal-overlay')) closeModalDirect(); }
+function closeModalDirect(){ document.getElementById('modal-overlay').classList.remove('open'); }
+
+async function submitApplication(){
+  const first=document.getElementById('m-first').value.trim();
+  const last=document.getElementById('m-last').value.trim();
+  const email=document.getElementById('m-email').value.trim();
+  const phone=document.getElementById('m-phone').value.trim();
+  const zip=document.getElementById('m-zip').value.trim();
+  const note=document.getElementById('m-note').value.trim();
+  if(!first||!last||!email||!phone||!zip){ toast('Please fill in all required fields.'); return; }
+  const btn=document.getElementById('modal-submit');
+  btn.disabled=true; btn.textContent='Submitting...';
+  const {error}=await sb.from('applications').insert({event_id:currentEventId,event_name:currentEventName,first_name:first,last_name:last,email,phone,zip,note,status:'pending'});
+  if(error){ btn.disabled=false; btn.textContent='Submit Application'; toast('Something went wrong. Try again.'); return; }
+  const applied=getApplied(); applied[currentEventId]='pending';
+  localStorage.setItem('ck_applied',JSON.stringify(applied));
+  localStorage.setItem('ck_profile',JSON.stringify({first,last,email,phone,zip}));
+  closeModalDirect();
+  loadEvents();
+  updateStats();
+  toast("Application submitted! We'll be in touch. 🎉");
+}
+
 // Hoodies
 const hoodies=[
   {name:'Main',desc:'The original.',bg:'#C9D3E0',hood:'#B4C0D0',f:'#FFFFFF',s:'#2F7BF6',sh:'#1A4AA6',price:'$100',badge:null,soon:false,extras:''},
@@ -287,7 +362,6 @@ const hoodies=[
   {name:'Cotton Candy',desc:'Limited to 1,000.',bg:'#FDE8FF',hood:'#F2CAFC',f:'#FF9ECD',s:'#C084FC',sh:'#7C3AED',price:'$150',badge:'ltd',soon:false,extras:''},
   {name:'Out of This World',desc:'Dropping soon.',bg:'#080818',hood:'#12123A',f:'#7C3AED',s:'#A5B4FC',sh:'#A5B4FC',price:'$150',badge:'sn',soon:true,extras:'<g fill="#fff"><circle cx="44" cy="34" r="2"/><circle cx="258" cy="52" r="1.5"/><circle cx="182" cy="22" r="2"/><circle cx="78" cy="62" r="1.5"/><circle cx="232" cy="82" r="2.5"/></g>'},
 ];
-
 function hoodieSvg(it){
   return `<svg viewBox="0 0 300 300" role="img" aria-label="${it.name}">
 <path d="M100 40 Q150 14 200 40 L262 72 Q282 84 280 110 L278 236 Q278 250 264 250 L246 250 L244 132 L238 268 Q238 282 224 282 L76 282 Q62 282 62 268 L56 132 L54 250 L36 250 Q22 250 22 236 L20 110 Q18 84 38 72Z" fill="${it.hood}"/>
@@ -299,124 +373,14 @@ ${it.extras}
 <g font-family="Modak" font-size="46" text-anchor="middle" fill="${it.f}" stroke="${it.s}" stroke-width="7" paint-order="stroke fill" stroke-linejoin="round"><text x="150" y="153">cloud</text><text x="150" y="192">kids</text></g>
 </svg>`;
 }
-
 document.getElementById('merch-grid').innerHTML=hoodies.map(it=>`
 <article class="card">
   ${it.badge?`<span class="badge ${it.badge}">${it.badge==='ltd'?'Limited':'Coming Soon'}</span>`:''}
   ${hoodieSvg(it)}
   <h3>${it.name}</h3>
   <p class="desc">${it.desc}</p>
-  <div class="card-row">
-    <span class="price">${it.price}</span>
-    ${it.soon?`<span class="btn-soon">Soon</span>`:`<button class="btn">Add to bag</button>`}
-  </div>
+  <div class="card-row"><span class="price">${it.price}</span>${it.soon?`<span class="btn-soon">Soon</span>`:`<button class="btn">Add to bag</button>`}</div>
 </article>`).join('');
-
-// Events
-const evts=[
-  {id:'evt-jan-2027',mo:'Jan',dy:15,name:'Hospital Visit — January',where:"Children's Hospital, Minneapolis",desc:'Surprise kids with hoodies and a visit. We fly you in, cover the stay.'},
-  {id:'evt-feb-2027',mo:'Feb',dy:3,name:'Hospital Visit — February',where:"St. Jude Partner Hospital, Memphis",desc:'A full day of joy delivery. Meals and travel included for selected members.'},
-  {id:'evt-mar-2027',mo:'Mar',dy:8,name:'Hospital Visit — March',where:"UCSF Benioff Children's, SF",desc:'West coast edition. Apply and we\'ll handle the rest if you\'re selected.'},
-  {id:'evt-apr-2027',mo:'Apr',dy:12,name:'Spring Community Meetup',where:'Minneapolis, MN',desc:'In-person hangout for the community. No application needed — open to all.'},
-];
-
-function getApplied(){ return JSON.parse(localStorage.getItem('ck_applied')||'{}'); }
-
-function renderEvents(){
-  const applied=getApplied();
-  document.getElementById('events-list').innerHTML=evts.map(e=>{
-    const st=applied[e.id];
-    let btnHtml='';
-    if(st==='approved') btnHtml=`<button class="apply-btn applied" disabled>✓ Approved</button>`;
-    else if(st==='denied') btnHtml=`<button class="apply-btn denied" disabled>Not selected</button>`;
-    else if(st==='pending') btnHtml=`<button class="apply-btn applied" disabled>Applied ✓</button>`;
-    else btnHtml=`<button class="apply-btn" onclick="openModal('${e.id}','${e.name.replace(/'/g,"\\'")}')">Apply</button>`;
-    return `<div class="ev-card">
-  <div class="ev-cal"><div class="mo">${e.mo}</div><div class="dy">${e.dy}</div></div>
-  <div class="ev-info">
-    <h3>${e.name}</h3>
-    <div class="wh">📍 ${e.where}</div>
-    <div class="bl">${e.desc}</div>
-    ${btnHtml}
-  </div>
-</div>`;
-  }).join('');
-}
-renderEvents();
-
-// Modal
-function openModal(eventId, eventName){
-  const p=JSON.parse(localStorage.getItem('ck_profile')||'{}');
-  currentEventId=eventId;
-  currentEventName=eventName;
-  document.getElementById('modal-title').textContent='Apply: '+eventName;
-  document.getElementById('m-first').value=p.first||'';
-  document.getElementById('m-last').value=p.last||'';
-  document.getElementById('m-email').value=p.email||'';
-  document.getElementById('m-phone').value=p.phone||'';
-  document.getElementById('m-zip').value=p.zip||'';
-  document.getElementById('m-note').value='';
-  document.getElementById('modal-submit').disabled=false;
-  document.getElementById('modal-submit').textContent='Submit Application';
-  document.getElementById('modal-overlay').classList.add('open');
-}
-
-function closeModal(e){
-  if(e.target===document.getElementById('modal-overlay')) closeModalDirect();
-}
-function closeModalDirect(){
-  document.getElementById('modal-overlay').classList.remove('open');
-}
-
-async function submitApplication(){
-  const first=document.getElementById('m-first').value.trim();
-  const last=document.getElementById('m-last').value.trim();
-  const email=document.getElementById('m-email').value.trim();
-  const phone=document.getElementById('m-phone').value.trim();
-  const zip=document.getElementById('m-zip').value.trim();
-  const note=document.getElementById('m-note').value.trim();
-
-  if(!first||!last||!email||!phone||!zip){
-    toast('Please fill in all required fields.');
-    return;
-  }
-
-  const btn=document.getElementById('modal-submit');
-  btn.disabled=true;
-  btn.textContent='Submitting...';
-
-  const {error}=await sb.from('applications').insert({
-    event_id:currentEventId,
-    event_name:currentEventName,
-    first_name:first,
-    last_name:last,
-    email,
-    phone,
-    zip,
-    note,
-    status:'pending'
-  });
-
-  if(error){
-    btn.disabled=false;
-    btn.textContent='Submit Application';
-    toast('Something went wrong. Try again.');
-    return;
-  }
-
-  // Save locally
-  const applied=getApplied();
-  applied[currentEventId]='pending';
-  localStorage.setItem('ck_applied',JSON.stringify(applied));
-
-  // Save profile too
-  localStorage.setItem('ck_profile',JSON.stringify({first,last,email,phone,zip}));
-
-  closeModalDirect();
-  renderEvents();
-  updateStats();
-  toast('Application submitted! We\'ll be in touch. 🎉');
-}
 
 // Photos
 const photos=[
@@ -441,11 +405,12 @@ document.getElementById('photo-grid').innerHTML=photos.map(p=>`
 
 function toast(msg){
   const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
-  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500);
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2500);
 }
 
 loadProfile();
+loadEvents();
 </script>
 </body>
 </html>
