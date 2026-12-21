@@ -35,6 +35,15 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .sect-head{margin-bottom:18px}
 .sect-head h2{font:600 24px Fredoka;margin-bottom:3px}
 .sect-head p{font-size:14px;color:var(--muted)}
+.ev-subtabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:18px}
+.ev-stab{flex:1;padding:9px 0;font:600 14px Fredoka;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:2.5px solid transparent;margin-bottom:-2px;text-align:center;transition:all .15s}
+.ev-stab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.my-ev-card{background:var(--soft);border-radius:20px;padding:18px;margin-bottom:12px;border-left:4px solid #22C55E}
+.my-ev-card .ev-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.my-ev-approved{font:600 13px Fredoka;color:#16A34A;background:#D1FAE5;padding:3px 10px;border-radius:999px}
+.my-ev-empty{text-align:center;padding:40px 20px}
+.my-ev-empty p{color:var(--muted);font-size:15px;margin-bottom:6px}
+.my-ev-empty small{font-size:13px;color:var(--muted);opacity:.7}
 .nav{flex-shrink:0;background:var(--cloud);border-top:1.5px solid var(--border);display:flex;padding-bottom:var(--safe-b);box-shadow:0 -4px 24px rgba(0,0,0,.07);position:relative;z-index:10}
 .nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px 11px;border:none;background:transparent;cursor:pointer;color:var(--muted);font:600 11px Fredoka;letter-spacing:.2px;transition:color .15s}
 .nb.on{color:var(--blue)}
@@ -115,7 +124,12 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 
 <section class="tab" id="tab-events">
   <div class="sect-head"><h2>Events</h2><p>Apply to join us at the hospital and bring joy in person.</p></div>
+  <div class="ev-subtabs">
+    <button class="ev-stab on" id="stab-upcoming" onclick="switchEvTab('upcoming')">Upcoming</button>
+    <button class="ev-stab" id="stab-mine" onclick="switchEvTab('mine')">My Events</button>
+  </div>
   <div id="events-list"><div style="text-align:center;padding:32px;color:var(--muted)">Loading events...</div></div>
+  <div id="my-events-list" style="display:none"></div>
 </section>
 
 <section class="tab" id="tab-photos">
@@ -280,6 +294,48 @@ function updateStats(){
 }
 
 function getApplied(){ return JSON.parse(localStorage.getItem('ck_applied')||'{}'); }
+
+// Events sub-tabs
+let evtsCache = [];
+function switchEvTab(tab){
+  document.querySelectorAll('.ev-stab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('stab-'+tab).classList.add('on');
+  document.getElementById('events-list').style.display = tab==='upcoming' ? '' : 'none';
+  document.getElementById('my-events-list').style.display = tab==='mine' ? '' : 'none';
+  if(tab==='mine') loadMyEvents();
+}
+
+async function loadMyEvents(){
+  const p = JSON.parse(localStorage.getItem('ck_profile')||'{}');
+  const el = document.getElementById('my-events-list');
+  if(!p.email){
+    el.innerHTML='<div class="my-ev-empty"><p>Save your email in Account to see your approved events.</p></div>';
+    return;
+  }
+  el.innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">Loading...</div>';
+  const {data} = await sb.from('applications').select('*').eq('email',p.email).eq('status','approved');
+  if(!data||!data.length){
+    el.innerHTML='<div class="my-ev-empty"><p>No approved events yet.</p><small>Apply to an upcoming event and check back here once you\'re selected.</small></div>';
+    return;
+  }
+  // Look up event details for each approved application
+  const eventIds = data.map(a=>a.event_id);
+  const {data:evData} = await sb.from('events').select('*').in('id',eventIds);
+  const evMap = {};
+  (evData||[]).forEach(e=>evMap[e.id]=e);
+  el.innerHTML = data.map(a=>{
+    const e = evMap[a.event_id]||{};
+    return `<div class="my-ev-card">
+  <div class="ev-top">
+    <span class="ev-date-chip">${e.month||''} ${e.day||''}</span>
+    <span class="my-ev-approved">✓ You're in!</span>
+  </div>
+  <h3 style="font:600 19px Fredoka;margin-bottom:7px">${a.event_name}</h3>
+  <p style="font-size:14px;color:var(--ink);opacity:.75;margin-bottom:6px">📍 ${e.location||''}</p>
+  <p style="font-size:13px;color:var(--muted)">Travel and accommodations covered. We'll be in touch with details.</p>
+</div>`;
+  }).join('');
+}
 
 // Events from Supabase
 async function loadEvents(){
