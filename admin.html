@@ -8,90 +8,121 @@
 <link href="https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
-:root{--blue:#2F7BF6;--navy:#14213D;--soft:#F2F7FF;--ink:#14213D;--muted:#7A95C0;--border:#DCE9FF;--bg:#F0F4FF;}
+:root{--blue:#2F7BF6;--navy:#14213D;--soft:#F2F7FF;--ink:#14213D;--muted:#7A95C0;--border:#DCE9FF;--bg:#EEF3FF;}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-serif;min-height:100vh}
+
+/* Header */
 .hdr{background:var(--navy);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:50}
 .hdr-logo{font-family:Modak,sans-serif;font-size:20px;letter-spacing:2px;color:#fff;-webkit-text-stroke:1.5px #2F7BF6;paint-order:stroke fill}
 .hdr-label{font:600 11px Fredoka;letter-spacing:3px;text-transform:uppercase;color:#9DB8FF;margin-left:8px;opacity:.8}
 .logout-btn{background:transparent;border:1.5px solid rgba(255,255,255,.2);color:#fff;font:600 13px Fredoka;padding:6px 14px;border-radius:999px;cursor:pointer}
 .logout-btn:hover{background:rgba(255,255,255,.1)}
 
-/* Page nav */
-.page-nav{background:#fff;border-bottom:1.5px solid var(--border);display:flex;padding:0 32px}
-.pnb{padding:14px 20px;font:600 14px Fredoka;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:all .15s}
-.pnb.on{color:var(--blue);border-bottom-color:var(--blue)}
+/* Main */
+.wrap{max-width:900px;margin:0 auto;padding:32px 24px}
+.page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.page-head h2{font:600 26px Fredoka}
+.add-btn{background:var(--blue);color:#fff;font:600 14px Fredoka;padding:10px 22px;border-radius:999px;border:none;cursor:pointer;transition:opacity .15s}
+.add-btn:hover{opacity:.88}
 
-.wrap{max-width:1100px;margin:0 auto;padding:28px 24px}
-.page{display:none}.page.active{display:block}
+/* Stats row */
+.stats{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.stat{background:#fff;border-radius:14px;padding:14px 20px;flex:1;min-width:110px;border:1.5px solid var(--border)}
+.stat .n{font:600 28px Fredoka;color:var(--blue);line-height:1}
+.stat .l{font-size:12px;color:var(--muted);margin-top:1px}
 
-/* Stats */
-.stats{display:flex;gap:14px;margin-bottom:24px;flex-wrap:wrap}
-.stat{background:#fff;border-radius:16px;padding:16px 22px;flex:1;min-width:130px;border:1.5px solid var(--border)}
-.stat .n{font:600 30px Fredoka;color:var(--blue);line-height:1}
-.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
-
-/* Event accordion */
-.ev-section{background:#fff;border-radius:18px;border:1.5px solid var(--border);margin-bottom:14px;overflow:hidden}
-.ev-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;user-select:none;gap:12px}
-.ev-header:hover{background:#FAFCFF}
-.ev-title{font:600 17px Fredoka}
-.ev-meta{font-size:13px;color:var(--muted);margin-top:2px}
-.ev-badges{display:flex;gap:6px;align-items:center;flex-shrink:0}
-.count-badge{font:600 12px Fredoka;padding:3px 10px;border-radius:999px}
-.count-badge.pending{background:#FEF3C7;color:#92400E}
-.count-badge.approved{background:#D1FAE5;color:#065F46}
-.count-badge.total{background:var(--soft);color:var(--muted)}
-.ev-chevron{color:var(--muted);transition:transform .2s;flex-shrink:0}
-.ev-section.open .ev-chevron{transform:rotate(180deg)}
-.ev-body{display:none;border-top:1.5px solid var(--border)}
-.ev-section.open .ev-body{display:block}
-
-/* Table */
-.tbl-head{display:grid;grid-template-columns:2fr 1.2fr .8fr .8fr 1fr 160px;background:var(--soft);padding:10px 20px;font:600 11px Fredoka;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;gap:8px}
-.tbl-row{display:grid;grid-template-columns:2fr 1.2fr .8fr .8fr 1fr 160px;padding:13px 20px;border-top:1px solid var(--border);align-items:center;gap:8px;transition:background .1s}
-.tbl-row:hover{background:#FAFCFF}
-.cell{min-width:0}
-.nm{font:600 15px Fredoka}
-.em{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ph{font-size:12px;color:var(--muted)}
-.note-preview{font-size:11px;color:var(--muted);font-style:italic;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zip-val{font:600 14px Fredoka}
-.dt{font-size:12px;color:var(--muted)}
-.status{display:inline-flex;align-items:center;gap:5px;font:600 12px Fredoka;padding:4px 10px;border-radius:999px}
-.status.pending{background:#FEF3C7;color:#92400E}
-.status.approved{background:#D1FAE5;color:#065F46}
-.status.denied{background:#FFE4E1;color:#991B1B}
-.dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
-.actions{display:flex;gap:5px}
-.approve-btn{background:#D1FAE5;color:#065F46;border:none;font:600 12px Fredoka;padding:6px 11px;border-radius:999px;cursor:pointer}
-.approve-btn:hover{background:#A7F3D0}
-.deny-btn{background:#FFE4E1;color:#991B1B;border:none;font:600 12px Fredoka;padding:6px 11px;border-radius:999px;cursor:pointer}
-.deny-btn:hover{background:#FECACA}
-.empty-row{padding:28px;text-align:center;color:var(--muted);font-size:14px}
-
-/* Events management page */
-.ev-mgmt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.ev-mgmt-head h2{font:600 22px Fredoka}
-.add-btn{background:var(--blue);color:#fff;font:600 14px Fredoka;padding:10px 20px;border-radius:999px;border:none;cursor:pointer}
-.ev-mgmt-card{background:#fff;border-radius:16px;border:1.5px solid var(--border);padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:12px}
-.ev-mgmt-cal{background:var(--blue);color:#fff;border-radius:10px;padding:7px 10px;text-align:center;min-width:46px;flex-shrink:0}
-.ev-mgmt-cal .mo{font:600 10px Fredoka;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
-.ev-mgmt-cal .dy{font:600 22px/1 Fredoka}
-.ev-mgmt-info{flex:1;min-width:0}
-.ev-mgmt-info h3{font:600 16px Fredoka;margin-bottom:2px}
-.ev-mgmt-info p{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev-mgmt-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.ev-app-count{font:600 13px Fredoka;color:var(--muted)}
-.del-btn{background:#FFE4E1;color:#991B1B;border:none;font:600 13px Fredoka;padding:7px 14px;border-radius:999px;cursor:pointer}
+/* Event cards */
+.ev-card{background:#fff;border-radius:16px;border:1.5px solid var(--border);padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:12px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.ev-card:hover{box-shadow:0 4px 20px rgba(47,123,246,.12);border-color:#B8D0FF}
+.ev-cal{background:var(--blue);color:#fff;border-radius:12px;padding:8px 11px;text-align:center;min-width:52px;flex-shrink:0}
+.ev-cal .mo{font:600 10px Fredoka;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+.ev-cal .dy{font:600 26px/1 Fredoka}
+.ev-info{flex:1;min-width:0}
+.ev-info h3{font:600 17px Fredoka;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-info .loc{font-size:13px;color:var(--muted)}
+.ev-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.app-count{font:600 13px Fredoka;color:var(--muted);white-space:nowrap}
+.app-count span{color:var(--blue)}
+.pending-dot{width:8px;height:8px;border-radius:50%;background:#F59E0B;display:inline-block;margin-right:4px;vertical-align:middle}
+.del-btn{background:#FFE4E1;color:#991B1B;border:none;font:600 13px Fredoka;padding:7px 14px;border-radius:999px;cursor:pointer;transition:background .15s}
 .del-btn:hover{background:#FECACA}
+.empty{text-align:center;padding:64px 24px;color:var(--muted)}
+.loading{text-align:center;padding:64px;color:var(--muted)}
 
-/* Modals */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+/* ── EVENT MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(10,15,40,.45);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s}
 .overlay.open{opacity:1;pointer-events:all}
-.modal{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:460px;margin:16px}
-.modal h3{font:600 20px Fredoka;margin-bottom:6px}
-.modal .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.em-box{background:#fff;border-radius:22px;width:100%;max-width:620px;max-height:88vh;margin:16px;display:flex;flex-direction:column;overflow:hidden;transform:scale(.96) translateY(8px);transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.overlay.open .em-box{transform:scale(1) translateY(0)}
+
+.em-hdr{padding:20px 22px 0;flex-shrink:0}
+.em-hdr-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
+.em-back{background:var(--soft);border:none;color:var(--blue);font:600 14px Fredoka;padding:7px 14px;border-radius:999px;cursor:pointer;display:none}
+.em-back.show{display:inline-block}
+.em-title{font:600 20px Fredoka;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em-close{background:var(--soft);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--muted);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.em-close:hover{background:var(--border)}
+
+/* Modal tabs */
+.em-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);padding:0 22px}
+.em-tab{padding:10px 18px;font:600 14px Fredoka;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .15s}
+.em-tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* Modal body */
+.em-body{flex:1;overflow-y:auto;padding:20px 22px}
+
+/* Info tab */
+.ev-detail-row{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+.ev-detail-label{font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;min-width:80px;padding-top:1px}
+.ev-detail-val{font-size:15px;color:var(--ink)}
+.info-stats{display:flex;gap:10px;margin-top:16px}
+.info-stat{flex:1;background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.info-stat .n{font:600 22px Fredoka;color:var(--blue)}
+.info-stat .l{font-size:11px;color:var(--muted)}
+
+/* Applicants list */
+.app-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;border-radius:8px;padding:12px 8px;margin:0 -8px}
+.app-row:last-child{border-bottom:none}
+.app-row:hover{background:var(--soft)}
+.app-row-info{flex:1;min-width:0}
+.app-row-name{font:600 15px Fredoka}
+.app-row-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.app-row-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.status-badge{font:600 11px Fredoka;padding:3px 10px;border-radius:999px}
+.status-badge.pending{background:#FEF3C7;color:#92400E}
+.status-badge.approved{background:#D1FAE5;color:#065F46}
+.status-badge.denied{background:#FFE4E1;color:#991B1B}
+.chevron{color:var(--muted)}
+.empty-apps{text-align:center;padding:36px;color:var(--muted);font-size:14px}
+
+/* Applicant detail */
+.app-detail-name{font:600 24px Fredoka;margin-bottom:4px}
+.app-detail-status{margin-bottom:20px}
+.app-detail-field{margin-bottom:12px}
+.app-detail-field label{display:block;font:600 11px Fredoka;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px}
+.app-detail-field p{font-size:15px;color:var(--ink)}
+.app-detail-note{background:var(--soft);border-radius:12px;padding:14px;font-size:14px;color:var(--ink);line-height:1.5;font-style:italic;margin-bottom:20px}
+.action-row{display:flex;gap:10px;margin-top:4px}
+.approve-btn{flex:1;background:#D1FAE5;color:#065F46;border:none;font:600 15px Fredoka;padding:12px;border-radius:999px;cursor:pointer}
+.approve-btn:hover{background:#A7F3D0}
+.deny-btn{flex:1;background:#FFE4E1;color:#991B1B;border:none;font:600 15px Fredoka;padding:12px;border-radius:999px;cursor:pointer}
+.deny-btn:hover{background:#FECACA}
+.deny-form{margin-top:14px;display:none}
+.deny-form.show{display:block}
+.deny-form textarea{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font:15px Fredoka;color:var(--ink);outline:none;resize:none;height:80px;margin-bottom:10px}
+.deny-form textarea:focus{border-color:var(--blue)}
+.deny-form-btns{display:flex;gap:8px}
+.deny-cancel{flex:1;background:var(--soft);color:var(--ink);font:600 14px Fredoka;padding:11px;border-radius:999px;border:none;cursor:pointer}
+.deny-confirm{flex:2;background:#EF4444;color:#fff;font:600 14px Fredoka;padding:11px;border-radius:999px;border:none;cursor:pointer}
+.already-status{background:var(--soft);border-radius:12px;padding:14px;font-size:14px;color:var(--muted);text-align:center;margin-top:4px}
+
+/* Add event modal */
+.sm-overlay{position:fixed;inset:0;background:rgba(10,15,40,.45);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.sm-overlay.open{opacity:1;pointer-events:all}
+.sm-modal{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:460px;margin:16px}
+.sm-modal h3{font:600 20px Fredoka;margin-bottom:6px}
+.sm-modal .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
 .fg{margin-bottom:14px}
 .fg label{display:block;font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;margin-bottom:5px}
 .fg input,.fg textarea,.fg select{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font:15px Fredoka;color:var(--ink);outline:none;transition:border-color .15s;background:#fff}
@@ -101,19 +132,23 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
 .modal-btns{display:flex;gap:10px;margin-top:16px}
 .m-cancel{flex:1;background:var(--soft);color:var(--ink);font:600 15px Fredoka;padding:12px;border-radius:999px;border:none;cursor:pointer}
 .m-confirm{flex:2;background:var(--blue);color:#fff;font:600 15px Fredoka;padding:12px;border-radius:999px;border:none;cursor:pointer}
-.m-confirm.danger{background:#EF4444}
 .m-confirm:disabled{opacity:.5;cursor:default}
 
-@media(max-width:800px){
-  .tbl-head,.tbl-row{grid-template-columns:2fr .8fr .8fr 120px}
-  .cell.hm{display:none}
-  .hdr{padding:0 16px}
-  .page-nav{padding:0 16px}
-  .wrap{padding:16px}
-}
+/* Delete confirm */
+.del-overlay{position:fixed;inset:0;background:rgba(10,15,40,.45);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.del-overlay.open{opacity:1;pointer-events:all}
+.del-modal{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:400px;margin:16px}
+.del-modal h3{font:600 20px Fredoka;margin-bottom:8px}
+.del-modal p{font-size:14px;color:var(--muted);margin-bottom:20px}
+.del-btns{display:flex;gap:10px}
+.del-cancel{flex:1;background:var(--soft);color:var(--ink);font:600 15px Fredoka;padding:12px;border-radius:999px;border:none;cursor:pointer}
+.del-confirm{flex:2;background:#EF4444;color:#fff;font:600 15px Fredoka;padding:12px;border-radius:999px;border:none;cursor:pointer}
+
+@media(max-width:600px){.wrap{padding:16px}.hdr{padding:0 16px}.stats{gap:8px}}
 </style>
 </head>
 <body>
+
 <header class="hdr">
   <div style="display:flex;align-items:center">
     <span class="hdr-logo">cloud kids</span>
@@ -122,56 +157,46 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
   <button class="logout-btn" onclick="window.location.reload()">Sign out</button>
 </header>
 
-<div class="page-nav">
-  <button class="pnb on" id="pnb-apps" onclick="showPage('apps')">Applications</button>
-  <button class="pnb" id="pnb-events" onclick="showPage('events')">Manage Events</button>
-</div>
-
 <div class="wrap">
-
-  <!-- Applications page -->
-  <div class="page active" id="page-apps">
-    <div class="stats" id="stats-bar"></div>
-    <div id="apps-list"><div style="text-align:center;padding:48px;color:var(--muted)">Loading...</div></div>
+  <div class="stats" id="stats-bar"></div>
+  <div class="page-head">
+    <h2>Events</h2>
+    <button class="add-btn" onclick="openAddEvent()">+ Add Event</button>
   </div>
-
-  <!-- Events page -->
-  <div class="page" id="page-events">
-    <div class="ev-mgmt-head">
-      <h2>Events</h2>
-      <button class="add-btn" onclick="openAddEvent()">+ Add Event</button>
-    </div>
-    <div id="events-mgmt-list"><div style="text-align:center;padding:48px;color:var(--muted)">Loading...</div></div>
-  </div>
-
+  <div id="events-list"><div class="loading">Loading...</div></div>
 </div>
 
-<!-- Deny modal -->
-<div class="overlay" id="deny-overlay">
-  <div class="modal">
-    <h3>Deny application</h3>
-    <p class="sub" id="deny-label">Let them know why they weren't selected this time.</p>
-    <div class="fg"><textarea id="deny-note" placeholder="e.g. We had more applicants than spots — hope to see you at a future event."></textarea></div>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="closeDeny()">Cancel</button>
-      <button class="m-confirm danger" onclick="confirmDeny()">Deny &amp; Save</button>
+<!-- ── EVENT MODAL ── -->
+<div class="overlay" id="ev-overlay">
+  <div class="em-box">
+    <div class="em-hdr">
+      <div class="em-hdr-row">
+        <button class="em-back" id="em-back" onclick="backToApplicants()">← Back</button>
+        <div class="em-title" id="em-title"></div>
+        <button class="em-close" onclick="closeEventModal()">✕</button>
+      </div>
+      <div class="em-tabs" id="em-tabs">
+        <button class="em-tab on" id="em-tab-info" onclick="showModalTab('info')">Info</button>
+        <button class="em-tab" id="em-tab-apps" onclick="showModalTab('apps')">Applicants</button>
+      </div>
+    </div>
+    <div class="em-body">
+      <div id="em-info-panel"></div>
+      <div id="em-apps-panel" style="display:none"></div>
+      <div id="em-detail-panel" style="display:none"></div>
     </div>
   </div>
 </div>
 
-<!-- Add event modal -->
-<div class="overlay" id="add-ev-overlay">
-  <div class="modal">
+<!-- ── ADD EVENT MODAL ── -->
+<div class="sm-overlay" id="add-overlay">
+  <div class="sm-modal">
     <h3>Add Event</h3>
-    <p class="sub">This will appear in the community app immediately.</p>
+    <p class="sub">Shows in the community app immediately.</p>
     <div class="fg"><label>Event Name</label><input id="ev-name" type="text" placeholder="Hospital Visit — April"></div>
     <div class="two-col">
       <div class="fg"><label>Month</label>
-        <select id="ev-month">
-          <option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option>
-          <option>May</option><option>Jun</option><option>Jul</option><option>Aug</option>
-          <option>Sep</option><option>Oct</option><option>Nov</option><option>Dec</option>
-        </select>
+        <select id="ev-month"><option>Jan</option><option>Feb</option><option>Mar</option><option>Apr</option><option>May</option><option>Jun</option><option>Jul</option><option>Aug</option><option>Sep</option><option>Oct</option><option>Nov</option><option>Dec</option></select>
       </div>
       <div class="fg"><label>Day</label><input id="ev-day" type="number" min="1" max="31" placeholder="15"></div>
     </div>
@@ -184,14 +209,14 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
   </div>
 </div>
 
-<!-- Delete event confirm modal -->
-<div class="overlay" id="del-ev-overlay">
-  <div class="modal">
+<!-- ── DELETE CONFIRM ── -->
+<div class="del-overlay" id="del-overlay">
+  <div class="del-modal">
     <h3>Delete event?</h3>
-    <p class="sub" id="del-ev-label">This will remove the event from the community app. Applications for this event won't be deleted.</p>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="closeDelEvent()">Cancel</button>
-      <button class="m-confirm danger" onclick="confirmDelEvent()">Yes, delete it</button>
+    <p id="del-label"></p>
+    <div class="del-btns">
+      <button class="del-cancel" onclick="closeDel()">Cancel</button>
+      <button class="del-confirm" onclick="confirmDel()">Yes, delete</button>
     </div>
   </div>
 </div>
@@ -201,158 +226,211 @@ const SUPABASE_URL = 'https://mtzdxmlzjmitghwoarxj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NOHl8QLMRb0ksMoQv3TdkA_SGOES5bT';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let allApps = [];
 let allEvents = [];
-let denyTargetId = null;
+let allApps = [];
+let activeEventId = null;
+let activeAppId = null;
 let delEventId = null;
-
-// Page switching
-function showPage(p) {
-  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
-  document.querySelectorAll('.pnb').forEach(el=>el.classList.remove('on'));
-  document.getElementById('page-'+p).classList.add('active');
-  document.getElementById('pnb-'+p).classList.add('on');
-}
+let modalTab = 'info';
 
 async function init() {
-  await Promise.all([loadApps(), loadEvents()]);
+  const [evRes, apRes] = await Promise.all([
+    sb.from('events').select('*').order('day'),
+    sb.from('applications').select('*').order('created_at', {ascending:false})
+  ]);
+  allEvents = evRes.data || [];
+  allApps = apRes.data || [];
+  renderStats();
+  renderEvents();
 }
 
-async function loadApps() {
-  const { data } = await sb.from('applications').select('*').order('created_at', {ascending:false});
-  allApps = data || [];
-  renderApps();
-}
-
-async function loadEvents() {
-  const { data } = await sb.from('events').select('*').order('day');
-  allEvents = data || [];
-  renderEventsMgmt();
-}
-
-function renderApps() {
+function renderStats() {
+  const total = allApps.length;
   const pending = allApps.filter(a=>a.status==='pending').length;
   const approved = allApps.filter(a=>a.status==='approved').length;
-  const denied = allApps.filter(a=>a.status==='denied').length;
-
-  document.getElementById('stats-bar').innerHTML=`
-    <div class="stat"><div class="n">${allApps.length}</div><div class="l">Total Applications</div></div>
+  document.getElementById('stats-bar').innerHTML = `
+    <div class="stat"><div class="n">${allEvents.length}</div><div class="l">Events</div></div>
+    <div class="stat"><div class="n">${total}</div><div class="l">Total Applications</div></div>
     <div class="stat"><div class="n">${pending}</div><div class="l">Pending Review</div></div>
-    <div class="stat"><div class="n">${approved}</div><div class="l">Approved</div></div>
-    <div class="stat"><div class="n">${denied}</div><div class="l">Denied</div></div>`;
+    <div class="stat"><div class="n">${approved}</div><div class="l">Approved</div></div>`;
+}
 
-  if (!allApps.length) {
-    document.getElementById('apps-list').innerHTML='<div style="text-align:center;padding:48px;color:var(--muted)">No applications yet.</div>';
+function renderEvents() {
+  if (!allEvents.length) {
+    document.getElementById('events-list').innerHTML = '<div class="empty">No events yet. Add your first one above.</div>';
     return;
   }
-
-  // Group by event
-  const byEvent = {};
-  allApps.forEach(a => {
-    if (!byEvent[a.event_id]) byEvent[a.event_id] = { name: a.event_name, apps: [] };
-    byEvent[a.event_id].apps.push(a);
-  });
-
-  document.getElementById('apps-list').innerHTML = Object.entries(byEvent).map(([evId, ev]) => {
-    const p = ev.apps.filter(a=>a.status==='pending').length;
-    const ap = ev.apps.filter(a=>a.status==='approved').length;
-    return `<div class="ev-section" id="evs-${evId}">
-  <div class="ev-header" onclick="toggleSection('evs-${evId}')">
-    <div>
-      <div class="ev-title">${ev.name}</div>
-      <div class="ev-meta">${ev.apps.length} application${ev.apps.length!==1?'s':''}</div>
-    </div>
-    <div class="ev-badges">
-      ${p ? `<span class="count-badge pending">${p} pending</span>` : ''}
-      ${ap ? `<span class="count-badge approved">${ap} approved</span>` : ''}
-      <svg class="ev-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-    </div>
+  document.getElementById('events-list').innerHTML = allEvents.map(e => {
+    const apps = allApps.filter(a=>a.event_id===e.id);
+    const pending = apps.filter(a=>a.status==='pending').length;
+    return `<div class="ev-card" onclick="openEventModal('${e.id}')">
+  <div class="ev-cal"><div class="mo">${e.month}</div><div class="dy">${e.day}</div></div>
+  <div class="ev-info">
+    <h3>${e.name}</h3>
+    <div class="loc">📍 ${e.location}</div>
   </div>
-  <div class="ev-body">
-    <div class="tbl-head">
-      <div class="cell">Applicant</div>
-      <div class="cell hm">Email</div>
-      <div class="cell">Zip</div>
-      <div class="cell hm">Applied</div>
-      <div class="cell">Status</div>
-      <div class="cell">Actions</div>
-    </div>
-    ${ev.apps.map(a=>`
-    <div class="tbl-row">
-      <div class="cell">
-        <div class="nm">${a.first_name} ${a.last_name}</div>
-        <div class="ph">${a.phone}</div>
-        ${a.note ? `<div class="note-preview">"${a.note}"</div>` : ''}
-      </div>
-      <div class="cell hm"><div class="em">${a.email}</div></div>
-      <div class="cell"><div class="zip-val">${a.zip}</div></div>
-      <div class="cell hm"><div class="dt">${new Date(a.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div></div>
-      <div class="cell"><span class="status ${a.status}"><span class="dot"></span>${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span></div>
-      <div class="cell"><div class="actions">
-        ${a.status!=='approved'?`<button class="approve-btn" onclick="approve('${a.id}')">✓ Approve</button>`:''}
-        ${a.status!=='denied'?`<button class="deny-btn" onclick="openDeny('${a.id}','${(a.first_name+' '+a.last_name).replace(/'/g,"\\'")}')">✕ Deny</button>`:''}
-      </div></div>
-    </div>`).join('')}
+  <div class="ev-right">
+    <div class="app-count">${pending > 0 ? `<span class="pending-dot"></span>` : ''}<span>${apps.length}</span> applicant${apps.length!==1?'s':''}</div>
+    <button class="del-btn" onclick="event.stopPropagation();openDel('${e.id}',${JSON.stringify(e.name)})">Delete</button>
   </div>
 </div>`;
   }).join('');
 }
 
-function toggleSection(id) {
-  document.getElementById(id).classList.toggle('open');
+// ── Event Modal ──
+function openEventModal(eventId) {
+  activeEventId = eventId;
+  activeAppId = null;
+  const e = allEvents.find(x=>x.id===eventId);
+  document.getElementById('em-title').textContent = e.name;
+  document.getElementById('em-back').classList.remove('show');
+  document.getElementById('em-tabs').style.display = '';
+  showModalTab('info');
+  document.getElementById('ev-overlay').classList.add('open');
 }
 
-async function approve(id) {
+function closeEventModal() {
+  document.getElementById('ev-overlay').classList.remove('open');
+  activeEventId = null;
+  activeAppId = null;
+}
+
+document.getElementById('ev-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('ev-overlay')) closeEventModal();
+});
+
+function showModalTab(tab) {
+  modalTab = tab;
+  document.querySelectorAll('.em-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('em-tab-'+tab).classList.add('on');
+  document.getElementById('em-info-panel').style.display = tab==='info' ? '' : 'none';
+  document.getElementById('em-apps-panel').style.display = tab==='apps' ? '' : 'none';
+  document.getElementById('em-detail-panel').style.display = 'none';
+
+  if (tab === 'info') renderInfoPanel();
+  if (tab === 'apps') renderAppsPanel();
+}
+
+function renderInfoPanel() {
+  const e = allEvents.find(x=>x.id===activeEventId);
+  const apps = allApps.filter(a=>a.event_id===activeEventId);
+  const pending = apps.filter(a=>a.status==='pending').length;
+  const approved = apps.filter(a=>a.status==='approved').length;
+  const denied = apps.filter(a=>a.status==='denied').length;
+  document.getElementById('em-info-panel').innerHTML = `
+<div class="ev-detail-row"><div class="ev-detail-label">Date</div><div class="ev-detail-val">${e.month} ${e.day}</div></div>
+<div class="ev-detail-row"><div class="ev-detail-label">Location</div><div class="ev-detail-val">${e.location}</div></div>
+${e.description ? `<div class="ev-detail-row"><div class="ev-detail-label">About</div><div class="ev-detail-val">${e.description}</div></div>` : ''}
+<div class="info-stats">
+  <div class="info-stat"><div class="n">${apps.length}</div><div class="l">Total</div></div>
+  <div class="info-stat"><div class="n">${pending}</div><div class="l">Pending</div></div>
+  <div class="info-stat"><div class="n">${approved}</div><div class="l">Approved</div></div>
+  <div class="info-stat"><div class="n">${denied}</div><div class="l">Denied</div></div>
+</div>`;
+
+  // Update tab label
+  document.getElementById('em-tab-apps').textContent = `Applicants (${apps.length})`;
+}
+
+function renderAppsPanel() {
+  const e = allEvents.find(x=>x.id===activeEventId);
+  const apps = allApps.filter(a=>a.event_id===activeEventId);
+  document.getElementById('em-tab-apps').textContent = `Applicants (${apps.length})`;
+  if (!apps.length) {
+    document.getElementById('em-apps-panel').innerHTML = '<div class="empty-apps">No applications yet for this event.</div>';
+    return;
+  }
+  document.getElementById('em-apps-panel').innerHTML = apps.map(a => `
+<div class="app-row" onclick="openApplicantDetail('${a.id}')">
+  <div class="app-row-info">
+    <div class="app-row-name">${a.first_name} ${a.last_name}</div>
+    <div class="app-row-sub">${a.zip}${a.email ? ' · '+a.email : ''}</div>
+  </div>
+  <div class="app-row-right">
+    <span class="status-badge ${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span>
+    <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </div>
+</div>`).join('');
+}
+
+function openApplicantDetail(appId) {
+  activeAppId = appId;
+  const a = allApps.find(x=>x.id===appId);
+  document.getElementById('em-back').classList.add('show');
+  document.getElementById('em-tabs').style.display = 'none';
+  document.getElementById('em-info-panel').style.display = 'none';
+  document.getElementById('em-apps-panel').style.display = 'none';
+
+  const canAct = a.status === 'pending';
+  document.getElementById('em-detail-panel').style.display = '';
+  document.getElementById('em-detail-panel').innerHTML = `
+<div class="app-detail-name">${a.first_name} ${a.last_name}</div>
+<div class="app-detail-status"><span class="status-badge ${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span></div>
+<div class="app-detail-field"><label>Email</label><p>${a.email}</p></div>
+<div class="app-detail-field"><label>Phone</label><p>${a.phone}</p></div>
+<div class="app-detail-field"><label>Zip Code</label><p>${a.zip} <span id="zip-city" style="color:var(--muted);font-size:13px"></span></p></div>
+${a.note ? `<div class="app-detail-field"><label>Why they want to come</label></div><div class="app-detail-note">"${a.note}"</div>` : ''}
+${canAct ? `
+<div class="action-row">
+  <button class="approve-btn" onclick="approveApp('${a.id}')">✓ Approve</button>
+  <button class="deny-btn" onclick="showDenyForm()">✕ Deny</button>
+</div>
+<div class="deny-form" id="deny-form">
+  <textarea id="deny-note" placeholder="Let them know why — they'll see this message."></textarea>
+  <div class="deny-form-btns">
+    <button class="deny-cancel" onclick="hideDenyForm()">Cancel</button>
+    <button class="deny-confirm" onclick="denyApp('${a.id}')">Confirm Deny</button>
+  </div>
+</div>` : `
+<div class="already-status">
+  ${a.status === 'approved' ? '✓ This applicant has been approved.' : `✕ Denied${a.admin_note ? ': "'+a.admin_note+'"' : ''}`}
+</div>`}`;
+
+  lookupZip(a.zip);
+}
+
+function backToApplicants() {
+  document.getElementById('em-back').classList.remove('show');
+  document.getElementById('em-tabs').style.display = '';
+  document.getElementById('em-detail-panel').style.display = 'none';
+  showModalTab('apps');
+}
+
+function showDenyForm() { document.getElementById('deny-form').classList.add('show'); }
+function hideDenyForm() { document.getElementById('deny-form').classList.remove('show'); }
+
+async function approveApp(id) {
   await sb.from('applications').update({status:'approved',admin_note:''}).eq('id',id);
   const a = allApps.find(x=>x.id===id);
-  if(a){ a.status='approved'; a.admin_note=''; }
-  renderApps();
+  if(a) a.status='approved';
+  renderStats();
+  backToApplicants();
 }
 
-function openDeny(id, name) {
-  denyTargetId = id;
-  document.getElementById('deny-label').textContent = `Let ${name} know why they weren't selected this time.`;
-  document.getElementById('deny-note').value = '';
-  document.getElementById('deny-overlay').classList.add('open');
-}
-function closeDeny() { document.getElementById('deny-overlay').classList.remove('open'); denyTargetId=null; }
-document.getElementById('deny-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('deny-overlay')) closeDeny(); });
-
-async function confirmDeny() {
-  if(!denyTargetId) return;
+async function denyApp(id) {
   const note = document.getElementById('deny-note').value.trim();
-  await sb.from('applications').update({status:'denied',admin_note:note}).eq('id',denyTargetId);
-  const a = allApps.find(x=>x.id===denyTargetId);
+  await sb.from('applications').update({status:'denied',admin_note:note}).eq('id',id);
+  const a = allApps.find(x=>x.id===id);
   if(a){ a.status='denied'; a.admin_note=note; }
-  closeDeny();
-  renderApps();
+  renderStats();
+  backToApplicants();
 }
 
-// Events management
-function renderEventsMgmt() {
-  if(!allEvents.length){
-    document.getElementById('events-mgmt-list').innerHTML='<div style="text-align:center;padding:48px;color:var(--muted)">No events yet. Add your first one.</div>';
-    return;
-  }
-  document.getElementById('events-mgmt-list').innerHTML = allEvents.map(e => {
-    const count = allApps.filter(a=>a.event_id===e.id).length;
-    return `<div class="ev-mgmt-card">
-  <div class="ev-mgmt-cal"><div class="mo">${e.month}</div><div class="dy">${e.day}</div></div>
-  <div class="ev-mgmt-info">
-    <h3>${e.name}</h3>
-    <p>📍 ${e.location}</p>
-  </div>
-  <div class="ev-mgmt-right">
-    <span class="ev-app-count">${count} applicant${count!==1?'s':''}</span>
-    <button class="del-btn" onclick="openDelEvent('${e.id}',${JSON.stringify(e.name)})">Delete</button>
-  </div>
-</div>`;
-  }).join('');
+async function lookupZip(zip) {
+  if (!zip || zip.length !== 5) return;
+  try {
+    const r = await fetch(`https://api.zippopotam.us/us/${zip}`);
+    if (!r.ok) return;
+    const d = await r.json();
+    const el = document.getElementById('zip-city');
+    if (el) el.textContent = `(${d.places[0]['place name']}, ${d.places[0]['state abbreviation']})`;
+  } catch {}
 }
 
-function openAddEvent() { document.getElementById('add-ev-overlay').classList.add('open'); }
-function closeAddEvent() { document.getElementById('add-ev-overlay').classList.remove('open'); }
-document.getElementById('add-ev-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('add-ev-overlay')) closeAddEvent(); });
+// ── Add Event ──
+function openAddEvent() { document.getElementById('add-overlay').classList.add('open'); }
+function closeAddEvent() { document.getElementById('add-overlay').classList.remove('open'); }
+document.getElementById('add-overlay').addEventListener('click', e => { if(e.target===document.getElementById('add-overlay')) closeAddEvent(); });
 
 async function addEvent() {
   const name = document.getElementById('ev-name').value.trim();
@@ -360,33 +438,38 @@ async function addEvent() {
   const day = parseInt(document.getElementById('ev-day').value);
   const location = document.getElementById('ev-loc').value.trim();
   const description = document.getElementById('ev-desc').value.trim();
-  if(!name||!day||!location){ alert('Please fill in name, day, and location.'); return; }
+  if (!name||!day||!location) { alert('Please fill in name, day, and location.'); return; }
   const btn = document.getElementById('add-ev-btn');
   btn.disabled=true; btn.textContent='Adding...';
-  const {error} = await sb.from('events').insert({name,month,day,location,description,active:true});
+  const {data,error} = await sb.from('events').insert({name,month,day,location,description,active:true}).select().single();
   btn.disabled=false; btn.textContent='Add Event';
   if(error){ alert('Error adding event.'); return; }
+  allEvents.push(data);
+  allEvents.sort((a,b)=>a.day-b.day);
   closeAddEvent();
   document.getElementById('ev-name').value='';
   document.getElementById('ev-day').value='';
   document.getElementById('ev-loc').value='';
   document.getElementById('ev-desc').value='';
-  await loadEvents();
+  renderStats();
+  renderEvents();
 }
 
-function openDelEvent(id, name) {
+// ── Delete Event ──
+function openDel(id, name) {
   delEventId = id;
-  document.getElementById('del-ev-label').textContent=`"${name}" will be removed from the community app. Applications won't be deleted.`;
-  document.getElementById('del-ev-overlay').classList.add('open');
+  document.getElementById('del-label').textContent = `"${name}" will be removed from the community app. Applications are kept.`;
+  document.getElementById('del-overlay').classList.add('open');
 }
-function closeDelEvent() { document.getElementById('del-ev-overlay').classList.remove('open'); delEventId=null; }
-document.getElementById('del-ev-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('del-ev-overlay')) closeDelEvent(); });
+function closeDel() { document.getElementById('del-overlay').classList.remove('open'); delEventId=null; }
+document.getElementById('del-overlay').addEventListener('click', e => { if(e.target===document.getElementById('del-overlay')) closeDel(); });
 
-async function confirmDelEvent() {
-  if(!delEventId) return;
-  await sb.from('events').delete().eq('id',delEventId);
-  closeDelEvent();
-  await loadEvents();
+async function confirmDel() {
+  await sb.from('events').delete().eq('id', delEventId);
+  allEvents = allEvents.filter(e=>e.id!==delEventId);
+  closeDel();
+  renderStats();
+  renderEvents();
 }
 
 init();
