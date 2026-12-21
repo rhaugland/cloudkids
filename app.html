@@ -51,14 +51,13 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .badge{font:600 11px Fredoka;padding:2px 9px;border-radius:999px;display:inline-block;margin-bottom:2px}
 .badge.ltd{background:#FF9ECD;color:#6B1A3A}
 .badge.sn{background:#C4B5FD;color:#2E1065}
-.ev-card{background:var(--soft);border-radius:18px;padding:16px;display:flex;gap:14px;margin-bottom:12px}
-.ev-cal{background:var(--blue);color:#fff;border-radius:12px;padding:8px 10px;text-align:center;min-width:50px;flex-shrink:0}
-.ev-cal .mo{font:600 10px Fredoka;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
-.ev-cal .dy{font:600 26px/1 Fredoka}
-.ev-info h3{font:600 17px Fredoka;margin-bottom:3px}
-.ev-info .wh{font-size:12px;color:var(--muted);margin-bottom:6px}
-.ev-info .bl{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.4}
-.apply-btn{border:none;cursor:pointer;font:600 14px Fredoka;padding:9px 20px;border-radius:999px;background:var(--blue);color:#fff;transition:all .2s}
+.ev-card{background:var(--soft);border-radius:20px;padding:18px 18px 16px;margin-bottom:12px}
+.ev-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ev-date-chip{background:var(--blue);color:#fff;font:600 12px Fredoka;padding:4px 11px;border-radius:999px;flex-shrink:0}
+.ev-loc-text{font:600 13px Fredoka;color:var(--ink);opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-card h3{font:600 19px Fredoka;margin-bottom:7px;line-height:1.2}
+.ev-desc{font-size:14px;color:var(--ink);opacity:.75;margin-bottom:14px;line-height:1.5}
+.apply-btn{border:none;cursor:pointer;font:600 14px Fredoka;padding:10px 22px;border-radius:999px;background:var(--blue);color:#fff;transition:all .2s}
 .apply-btn.applied{background:light-dark(#D1FAE5,#1A3A2E);color:light-dark(#065F46,#6EE7B7);cursor:default}
 .apply-btn.denied{background:light-dark(#FFE4E1,#3A1A1A);color:light-dark(#991B1B,#FCA5A5);cursor:default}
 .photo-grid{columns:2;gap:10px}
@@ -207,6 +206,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentEventId = null;
 let currentEventName = null;
+let evtsMap = {};
 
 function switchTab(tab){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -289,6 +289,8 @@ async function loadEvents(){
 }
 
 function renderEvents(evts){
+  evtsMap={};
+  evts.forEach(e=>evtsMap[e.id]=e);
   const applied=getApplied();
   if(!evts.length){ document.getElementById('events-list').innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">No upcoming events yet.</div>'; return; }
   document.getElementById('events-list').innerHTML=evts.map(e=>{
@@ -297,24 +299,28 @@ function renderEvents(evts){
     if(st==='approved') btnHtml=`<button class="apply-btn applied" disabled>✓ Approved</button>`;
     else if(st==='denied') btnHtml=`<button class="apply-btn denied" disabled>Not selected</button>`;
     else if(st==='pending') btnHtml=`<button class="apply-btn applied" disabled>Applied ✓</button>`;
-    else btnHtml=`<button class="apply-btn" onclick="openModal('${e.id}',${JSON.stringify(e.name)})">Apply</button>`;
+    else btnHtml=`<button class="apply-btn" data-id="${e.id}">Apply</button>`;
     return `<div class="ev-card">
-  <div class="ev-cal"><div class="mo">${e.month}</div><div class="dy">${e.day}</div></div>
-  <div class="ev-info">
-    <h3>${e.name}</h3>
-    <div class="wh">📍 ${e.location}</div>
-    <div class="bl">${e.description}</div>
-    ${btnHtml}
+  <div class="ev-top">
+    <span class="ev-date-chip">${e.month} ${e.day}</span>
+    <span class="ev-loc-text">📍 ${e.location}</span>
   </div>
+  <h3>${e.name}</h3>
+  <p class="ev-desc">${e.description}</p>
+  ${btnHtml}
 </div>`;
   }).join('');
+  document.querySelectorAll('.apply-btn[data-id]').forEach(btn=>{
+    btn.addEventListener('click',()=>openModal(btn.dataset.id));
+  });
 }
 
 // Modal
-function openModal(eventId, eventName){
+function openModal(eventId){
+  const e=evtsMap[eventId];
   const p=JSON.parse(localStorage.getItem('ck_profile')||'{}');
-  currentEventId=eventId; currentEventName=eventName;
-  document.getElementById('modal-title').textContent='Apply: '+eventName;
+  currentEventId=eventId; currentEventName=e?e.name:'';
+  document.getElementById('modal-title').textContent='Apply: '+(e?e.name:'');
   document.getElementById('m-first').value=p.first||'';
   document.getElementById('m-last').value=p.last||'';
   document.getElementById('m-email').value=p.email||'';
