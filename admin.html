@@ -449,7 +449,6 @@ async function approveApp(id) {
   await sb.from('applications').update({status:'approved',admin_note:''}).eq('id',id);
   const a = allApps.find(x=>x.id===id);
   if(a) a.status='approved';
-  renderStats();
   backToApplicants();
 }
 
@@ -458,7 +457,6 @@ async function denyApp(id) {
   await sb.from('applications').update({status:'denied',admin_note:note}).eq('id',id);
   const a = allApps.find(x=>x.id===id);
   if(a){ a.status='denied'; a.admin_note=note; }
-  renderStats();
   backToApplicants();
 }
 
