@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cloud Kids</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#CFE8FF,#121638);--bg:light-dark(#FFFFFF,#0C0F26);--ink:light-dark(#14213D,#EEF0FF);--soft:light-dark(#F2F7FF,#161A3E);--blue:#2F7BF6;--deep:light-dark(#1A4AA6,#9DB8FF);--cloud:light-dark(#FFFFFF,#2A2F63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.theme-btn{background:var(--cloud);border:1.5px solid var(--sky);color:var(--deep);border-radius:50%;width:40px;height:40px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s;padding:0;flex-shrink:0}
+.theme-btn:hover{background:var(--sky)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fredoka,system-ui,sans-serif;overflow-x:clip}
 h2{font:600 clamp(32px,5vw,48px)/1.05 Fredoka,sans-serif;margin:0}
@@ -21,6 +23,9 @@ h2{font:600 clamp(32px,5vw,48px)/1.05 Fredoka,sans-serif;margin:0}
 <body>
 
 <style>
+.topbar{background:var(--bg);position:sticky;top:0;z-index:50;border-bottom:1.5px solid var(--sky)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.topbar-logo{font-family:Modak,sans-serif;font-size:22px;letter-spacing:2px;line-height:1;color:light-dark(#14213D,#fff);-webkit-text-stroke:1.5px #2F7BF6;paint-order:stroke fill}
 nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px;flex-wrap:wrap}
 nav b{font:600 20px Fredoka;color:var(--deep)}
 nav a{color:var(--deep);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:999px;display:inline-block}
@@ -34,6 +39,13 @@ nav a:hover,nav a:focus-visible{background:var(--cloud)}
 .btn:hover{transform:translateY(2px);box-shadow:0 4px 0 #1A4AA6}
 .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
+<div class="topbar">
+  <div class="wrap"><div class="topbar-inner">
+    <span class="topbar-logo">cloud kids</span>
+    <button id="theme-btn" class="theme-btn" onclick="toggleTheme()"></button>
+  </div></div>
+</div>
+
 <header class="hero">
 <svg class="bgc" aria-hidden="true" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
 <g fill="var(--cloud)" opacity=".9"><circle cx="110" cy="130" r="56"/><circle cx="185" cy="104" r="74"/><circle cx="262" cy="138" r="50"/><rect x="70" y="132" width="240" height="56" rx="28"/></g>
@@ -46,7 +58,10 @@ nav a:hover,nav a:focus-visible{background:var(--cloud)}
 <span><span style="transform:rotate(-7deg)">c</span><span style="transform:rotate(5deg) translateY(-10px)">l</span><span style="transform:rotate(-3deg) translateY(4px)">o</span><span style="transform:rotate(6deg) translateY(-6px)">u</span><span style="transform:rotate(-5deg) translateY(2px)">d</span></span>
 <span><span style="transform:rotate(6deg) translateY(-4px)">k</span><span style="transform:rotate(-6deg) translateY(6px)">i</span><span style="transform:rotate(4deg) translateY(-8px)">d</span><span style="transform:rotate(-7deg) translateY(2px)">s</span></span>
 </h1>
-<p>Together, we bring the sky to kids who can only see the ceiling.</p>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+<p style="white-space:nowrap;max-width:none;font-size:clamp(13px,3.5vw,22px);margin:0">Together, we bring the sky to kids who can only see the ceiling.</p>
+<p style="margin:0;font-size:clamp(14px,2.2vw,20px);color:var(--blue);font-weight:600;letter-spacing:.5px">So for a moment, they're just a kid.</p>
+</div>
 </div>
 </div>
 </header>
@@ -78,101 +93,33 @@ nav a:hover,nav a:focus-visible{background:var(--cloud)}
 .story{background:var(--soft);padding:clamp(48px,7vw,88px) 0}
 .story h2{text-align:center;margin-bottom:10px}
 .story .sub{text-align:center;margin:0 auto 32px;max-width:52ch}
-.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:#14213D;padding:14px;border-radius:22px}
-.panel{margin:0;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.panel svg{display:block;width:100%;height:auto}
-.panel figcaption{font:600 19px Fredoka;color:#14213D;padding:12px 16px 14px;display:flex;gap:10px;align-items:baseline}
-.panel figcaption i{font-style:normal;background:#2F7BF6;color:#fff;font-size:14px;border-radius:999px;padding:2px 10px}
-@media(max-width:820px){.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.panel{flex:0 0 84%;scroll-snap-align:center}}
+.strip{border-radius:22px;overflow:hidden;line-height:0}
 </style>
 <section class="story" id="story">
 <div class="wrap">
-<div class="strip" tabindex="0" aria-label="Comic strip, three panels">
+<div class="strip" tabindex="0" aria-label="Comic strip: Some Clouds Are Real, Some Are Ceiling Tiles, Where there's a ceiling we bring sky">
+<img src="strip.jpg" alt="Comic strip: Some Clouds Are Real — Some Are Ceiling Tiles — Where there's a ceiling, we bring sky" style="width:100%;height:auto;display:block">
+</div>
+</div>
+</section>
 
-<figure class="panel">
-<svg viewBox="0 0 400 300" role="img" aria-label="Two kids lying in a grassy field, looking up at a blue sky full of clouds; one points at a cloud">
-<rect width="400" height="300" fill="#BFE3FF"/>
-<circle cx="340" cy="52" r="26" fill="#FFD84D"/>
-<g fill="#fff"><circle cx="80" cy="70" r="20"/><circle cx="106" cy="58" r="26"/><circle cx="134" cy="72" r="18"/><rect x="62" y="70" width="90" height="20" rx="10"/></g>
-<g fill="#fff"><circle cx="222" cy="112" r="16"/><circle cx="244" cy="100" r="22"/><circle cx="268" cy="114" r="15"/><rect x="208" y="112" width="76" height="17" rx="8.5"/></g>
-<path d="M0 196 Q100 176 200 190 T400 184 V300 H0Z" fill="#8FD36B"/>
-<path d="M0 236 Q120 222 230 236 T400 230 V300 H0Z" fill="#79C257"/>
-<g stroke="#5FA544" stroke-width="3" stroke-linecap="round"><path d="M30 262 l-4 -10 M36 262 l2 -12 M340 270 l-4 -10 M346 270 l3 -11 M190 280 l-3 -10 M196 280 l3 -10"/></g>
-<g fill="#FFF"><circle cx="60" cy="226" r="4"/><circle cx="370" cy="214" r="4"/></g>
-<g fill="#FFD84D"><circle cx="60" cy="226" r="1.6"/><circle cx="370" cy="214" r="1.6"/></g>
-<use href="#kid" x="200" y="186" width="160" height="60" style="--shirt:#FF8A65;--hair:#4A2E1F;--skin:#F3C7A0"/>
-<rect x="247" y="170" width="10" height="34" rx="5" fill="#FF8A65" transform="rotate(-25 252 204)"/>
-<circle cx="238" cy="170" r="6" fill="#F3C7A0"/>
-<g transform="translate(410 0) scale(-1 1)"><use href="#kid" x="210" y="190" width="160" height="60" style="--shirt:#7FD8C9;--hair:#1F1A2E;--skin:#B9825E;--pants:#5A3E8C"/></g>
-</svg>
-<figcaption><i>1</i>Your sky</figcaption>
-</figure>
-
-<figure class="panel">
-<svg viewBox="0 0 400 300" role="img" aria-label="A hospital room: two kids in separate beds look up at ceiling tiles that have clouds engraved in them">
-<rect width="400" height="300" fill="#E8EEF5"/>
-<rect width="400" height="96" fill="#F7F9FC"/>
-<g fill="#FFFFFF" stroke="#D3DCE8" stroke-width="3">
-<rect x="4" y="4" width="92" height="40"/><rect x="104" y="4" width="92" height="40"/><rect x="204" y="4" width="92" height="40"/><rect x="304" y="4" width="92" height="40"/>
-<rect x="4" y="50" width="92" height="40"/><rect x="104" y="50" width="92" height="40"/><rect x="204" y="50" width="92" height="40"/><rect x="304" y="50" width="92" height="40"/>
-</g>
-<use href="#tc" x="20" y="4" width="60" height="40"/><use href="#tc" x="120" y="4" width="60" height="40"/><use href="#tc" x="220" y="4" width="60" height="40"/><use href="#tc" x="320" y="4" width="60" height="40"/>
-<use href="#tc" x="20" y="50" width="60" height="40"/><use href="#tc" x="120" y="50" width="60" height="40"/><use href="#tc" x="220" y="50" width="60" height="40"/><use href="#tc" x="320" y="50" width="60" height="40"/>
-<rect y="96" width="400" height="6" fill="#C9D4E2"/>
-<rect y="262" width="400" height="38" fill="#CBD6E3"/>
-<g stroke="#9AA9BC" stroke-width="4" stroke-linecap="round"><path d="M200 118 V262"/><path d="M188 262 h24"/></g>
-<rect x="190" y="118" width="20" height="28" rx="6" fill="#DFF1FF" stroke="#9AA9BC" stroke-width="2"/>
-<g>
-<rect x="14" y="160" width="10" height="70" rx="4" fill="#8FA3BC"/>
-<rect x="18" y="200" width="160" height="22" rx="6" fill="#FFFFFF" stroke="#B9C6D6" stroke-width="2"/>
-<rect x="30" y="222" width="6" height="40" fill="#8FA3BC"/><rect x="160" y="222" width="6" height="40" fill="#8FA3BC"/>
-<ellipse cx="46" cy="196" rx="24" ry="9" fill="#fff" stroke="#D3DCE8" stroke-width="2"/>
-<use href="#kid" x="20" y="164" width="160" height="60" style="--shirt:#FFD84D;--hair:#C0602A;--skin:#F6D2B4"/>
-<rect x="70" y="182" width="112" height="26" rx="10" fill="#9FC9F5"/>
-<path d="M70 190 h112" stroke="#7FB2EA" stroke-width="3"/>
-</g>
-<g>
-<rect x="216" y="160" width="10" height="70" rx="4" fill="#8FA3BC"/>
-<rect x="220" y="200" width="160" height="22" rx="6" fill="#FFFFFF" stroke="#B9C6D6" stroke-width="2"/>
-<rect x="232" y="222" width="6" height="40" fill="#8FA3BC"/><rect x="362" y="222" width="6" height="40" fill="#8FA3BC"/>
-<ellipse cx="248" cy="196" rx="24" ry="9" fill="#fff" stroke="#D3DCE8" stroke-width="2"/>
-<use href="#kid" x="222" y="164" width="160" height="60" style="--shirt:#B9A6FF;--hair:#2A1A12;--skin:#8D5A3B"/>
-<rect x="272" y="182" width="112" height="26" rx="10" fill="#FFC4CF"/>
-<path d="M272 190 h112" stroke="#F4A3B4" stroke-width="3"/>
-</g>
-</svg>
-<figcaption><i>2</i>Their ceiling</figcaption>
-</figure>
-
-<figure class="panel">
-<svg viewBox="0 0 400 300" role="img" aria-label="Split panel showing kids in hoodies in both settings">
-<rect width="400" height="150" fill="#BFE3FF"/>
-<g fill="#fff"><circle cx="70" cy="40" r="14"/><circle cx="88" cy="32" r="19"/><circle cx="108" cy="42" r="13"/><rect x="56" y="40" width="64" height="14" rx="7"/><circle cx="300" cy="30" r="11"/><circle cx="316" cy="24" r="15"/><circle cx="332" cy="32" r="10"/><rect x="290" y="30" width="52" height="12" rx="6"/></g>
-<path d="M0 102 Q120 90 220 100 T400 96 V150 H0Z" fill="#8FD36B"/>
-<use href="#hood" x="198" y="86" width="160" height="60" style="--hoodie:#2F7BF6;--hair:#4A2E1F;--skin:#F3C7A0"/>
-<g transform="translate(410 0) scale(-1 1)"><use href="#hood" x="208" y="90" width="160" height="60" style="--hoodie:#FFB020;--hair:#1F1A2E;--skin:#B9825E;--pants:#5A3E8C"/></g>
-<rect y="150" width="400" height="150" fill="#E8EEF5"/>
-<g fill="#fff" stroke="#D3DCE8" stroke-width="3"><rect x="4" y="154" width="92" height="36"/><rect x="104" y="154" width="92" height="36"/><rect x="204" y="154" width="92" height="36"/><rect x="304" y="154" width="92" height="36"/></g>
-<use href="#tc" x="20" y="152" width="60" height="40"/><use href="#tc" x="120" y="152" width="60" height="40"/><use href="#tc" x="220" y="152" width="60" height="40"/><use href="#tc" x="320" y="152" width="60" height="40"/>
-<g>
-<rect x="18" y="252" width="160" height="18" rx="6" fill="#fff" stroke="#B9C6D6" stroke-width="2"/>
-<rect x="14" y="220" width="10" height="60" rx="4" fill="#8FA3BC"/>
-<ellipse cx="46" cy="250" rx="24" ry="8" fill="#fff" stroke="#D3DCE8" stroke-width="2"/>
-<use href="#hood" x="20" y="218" width="160" height="60" style="--hoodie:#3B3486;--hair:#C0602A;--skin:#F6D2B4"/>
-<rect x="84" y="236" width="106" height="22" rx="9" fill="#9FC9F5"/>
-</g>
-<g>
-<rect x="220" y="252" width="160" height="18" rx="6" fill="#fff" stroke="#B9C6D6" stroke-width="2"/>
-<rect x="216" y="220" width="10" height="60" rx="4" fill="#8FA3BC"/>
-<ellipse cx="248" cy="250" rx="24" ry="8" fill="#fff" stroke="#D3DCE8" stroke-width="2"/>
-<use href="#hood" x="222" y="218" width="160" height="60" style="--hoodie:#2F7BF6;--hair:#2A1A12;--skin:#8D5A3B"/>
-<rect x="286" y="236" width="106" height="22" rx="9" fill="#FFC4CF"/>
-</g>
-<rect y="146" width="400" height="8" fill="#14213D"/>
-</svg>
-<figcaption><i>3</i>Comfort under both</figcaption>
-</figure>
-
+<style>
+.origin{background:var(--soft);padding:clamp(56px,8vw,100px) 0}
+.origin-inner{max-width:620px;margin:0 auto;text-align:center}
+.origin h2{margin-bottom:28px}
+.origin p{margin:0 0 18px;font-size:clamp(16px,1.9vw,19px);color:var(--ink);opacity:.85;line-height:1.65}
+.origin p:last-child{margin-bottom:0}
+.origin .pull{font-size:clamp(20px,2.8vw,26px);color:var(--deep);font-weight:600;opacity:1;line-height:1.4;margin:28px 0}
+</style>
+<section class="origin">
+<div class="wrap">
+<div class="origin-inner">
+<h2>Why we do this</h2>
+<p>Cloud Kids was born from something personal. I'm a childhood cancer survivor and a Make-A-Wish recipient. My wish? Disney World.</p>
+<p class="pull">"For that week, nobody looked at me as the sick kid. Nobody defined me by my diagnosis. They just saw me for who I was: a kid."</p>
+<p>That feeling is what this brand is built around. Not to celebrate my story, but to grow a community that creates those moments for others. Big ones, small ones, any ones.</p>
+<p>That's why everything here is by the <span style="font-family:Modak,sans-serif;color:#CFE8FF;-webkit-text-stroke:1.5px #2F7BF6;paint-order:stroke fill;letter-spacing:1px">cloud kids community</span>. Not one person. Not a team. Everyone who shows up.</p>
+<p style="margin-top:28px;font-family:'Pacifico',cursive;font-size:24px;color:var(--blue);opacity:.75">— Ryan Haugland</p>
 </div>
 </div>
 </section>
@@ -197,8 +144,8 @@ footer{background:var(--sky);padding:36px 0;text-align:center;color:var(--deep);
 <section class="shop" id="shop">
 <div class="wrap">
 <h2>The hoodies</h2>
-<p style="text-align:left;font-size:clamp(16px,2vw,20px);color:var(--deep);font-weight:600;margin:8px 0 6px;">51% of profits give children in the hospital surprise moments of joy.</p>
-<p style="text-align:left;font-size:14px;color:var(--deep);opacity:.55;margin:0 0 28px;font-weight:400">Sometimes a hoodie. Sometimes more. Always from the <span style="font-family:Modak,sans-serif;color:light-dark(#14213D,#fff);-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill;font-size:15px;letter-spacing:1px">cloud kids</span> community.</p>
+<p style="text-align:left;margin:8px 0 4px;font-size:clamp(16px,2vw,20px);color:var(--deep);font-weight:700;">More than half goes to the moment.</p>
+<p style="text-align:left;font-size:clamp(14px,1.8vw,17px);color:var(--deep);font-weight:400;opacity:.75;margin:0 0 28px;line-height:1.5">51% of our profits go to surprise moments of joy for kids in the hospital. No two are the same, because no two kids are.</p>
 <div class="grid" id="grid"></div>
 </div>
 </section>
@@ -295,6 +242,19 @@ document.getElementById('grid').innerHTML=items.map(it=>`
   </div>
 </article>`).join('');
 }
+</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  var saved=localStorage.getItem('ck-theme');
+  if(saved) root.setAttribute('data-theme',saved);
+  var SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  var MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  function dark(){var t=root.getAttribute('data-theme');return t?t==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches;}
+  function sync(){var b=document.getElementById('theme-btn');if(!b)return;b.innerHTML=dark()?SUN:MOON;b.title=dark()?'Switch to light mode':'Switch to dark mode';}
+  window.toggleTheme=function(){var n=dark()?'light':'dark';root.setAttribute('data-theme',n);localStorage.setItem('ck-theme',n);sync();};
+  document.addEventListener('DOMContentLoaded',sync);
+})();
 </script>
 </body>
 </html>

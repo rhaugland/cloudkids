@@ -105,6 +105,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
 .status-badge.approved{background:#D1FAE5;color:#065F46}
 .status-badge.denied{background:#FFE4E1;color:#991B1B}
 .chevron{color:var(--muted)}
+.tries-pill{font:600 11px Fredoka;padding:3px 9px;border-radius:999px;background:#FEF3C7;color:#92400E;white-space:nowrap}
 .empty-apps{text-align:center;padding:36px;color:var(--muted);font-size:14px}
 
 /* Applicant detail */
@@ -155,6 +156,67 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
 .del-cancel{flex:1;background:var(--soft);color:var(--ink);font:600 15px Fredoka;padding:12px;border-radius:999px;border:none;cursor:pointer}
 .del-confirm{flex:2;background:#EF4444;color:#fff;font:600 15px Fredoka;padding:12px;border-radius:999px;border:none;cursor:pointer}
 
+/* Admin chat */
+.adm-chat-wrap{display:flex;flex-direction:column;height:100%}
+.adm-chat-msgs{flex:1;overflow-y:auto;margin-bottom:16px;min-height:120px}
+.adm-chat-msg{margin-bottom:12px}
+.adm-chat-name{font:600 11px Fredoka;color:var(--muted);margin-bottom:3px}
+.adm-lead-badge{font:600 10px Fredoka;background:var(--blue);color:#fff;padding:1px 6px;border-radius:999px;margin-left:4px;vertical-align:middle}
+.adm-bubble{padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;display:inline-block;max-width:85%;word-break:break-word}
+.adm-bubble.lead{background:#EEF8FF;border:1.5px solid #B8D0FF;color:var(--ink)}
+.adm-bubble.member{background:var(--soft);color:var(--ink)}
+.adm-chat-input-row{display:flex;gap:8px;align-items:center;border-top:1.5px solid var(--border);padding-top:14px}
+.adm-chat-input{flex:1;border:1.5px solid var(--border);border-radius:12px;padding:10px 13px;font:15px Fredoka;color:var(--ink);outline:none;background:#fff;transition:border-color .15s}
+.adm-chat-input:focus{border-color:var(--blue)}
+.adm-chat-send{background:var(--blue);color:#fff;border:none;font:600 14px Fredoka;padding:10px 20px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.adm-chat-send:hover{opacity:.88}
+/* Page tabs */
+.page-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:28px}
+.page-tab{padding:10px 22px;font:600 15px Fredoka;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .15s}
+.page-tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* Team lead cards */
+.lead-card{background:#fff;border-radius:16px;border:1.5px solid var(--border);padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:10px;transition:box-shadow .15s}
+.lead-card:hover{box-shadow:0 4px 20px rgba(47,123,246,.1)}
+.lead-av{width:54px;height:54px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font:600 20px Fredoka;color:#fff;flex-shrink:0;overflow:hidden}
+.lead-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.lead-info{flex:1;min-width:0}
+.lead-name{font:600 16px Fredoka;margin-bottom:2px}
+.lead-bio-preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.lead-actions{display:flex;gap:8px;flex-shrink:0}
+.lead-edit-btn{background:var(--soft);border:1.5px solid var(--border);color:var(--blue);font:600 13px Fredoka;padding:6px 14px;border-radius:999px;cursor:pointer}
+.lead-edit-btn:hover{background:var(--border)}
+.lead-del-btn{background:#FFE4E1;color:#991B1B;border:none;font:600 13px Fredoka;padding:6px 14px;border-radius:999px;cursor:pointer}
+.lead-del-btn:hover{background:#FECACA}
+.leads-empty{text-align:center;padding:48px 24px;color:var(--muted)}
+
+/* Mini lead display in event modal */
+.mini-av{width:34px;height:34px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font:600 13px Fredoka;color:#fff;overflow:hidden;flex-shrink:0}
+.mini-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.assigned-lead-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.assign-btn{background:var(--soft);border:1.5px solid var(--border);color:var(--blue);font:600 12px Fredoka;padding:5px 12px;border-radius:999px;cursor:pointer}
+.assign-btn:hover{background:var(--border)}
+.assign-select-row{margin-top:8px;display:flex;gap:8px;align-items:center}
+.assign-select-row select{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;font:14px Fredoka;color:var(--ink);outline:none;background:#fff}
+.assign-select-row select:focus{border-color:var(--blue)}
+.assign-save-btn{background:var(--blue);color:#fff;border:none;font:600 13px Fredoka;padding:8px 16px;border-radius:999px;cursor:pointer}
+
+/* Photo drag-drop zone */
+.photo-drop{border:2px dashed var(--border);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;user-select:none}
+.photo-drop:hover{border-color:var(--blue);background:#F5F9FF}
+.photo-drop.drag-over{border-color:var(--blue);background:#EEF6FF;border-style:solid}
+.photo-drop-icon{color:var(--muted);margin-bottom:8px;display:flex;justify-content:center}
+.photo-drop-hint{margin:0;font-size:14px;color:var(--muted)}
+.photo-drop-hint span{color:var(--blue);font-weight:600}
+.photo-drop-sub{margin:4px 0 0;font-size:12px;color:var(--muted);opacity:.7}
+.photo-prev-row{display:flex;align-items:center;gap:14px;text-align:left}
+.photo-prev-row img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0}
+.photo-prev-name{font:600 14px Fredoka;margin-bottom:5px;color:var(--ink)}
+.photo-clear-btn{background:#FFE4E1;color:#991B1B;border:none;font:600 12px Fredoka;padding:5px 12px;border-radius:999px;cursor:pointer}
+.photo-clear-btn:hover{background:#FECACA}
+.photo-uploading{color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 @media(max-width:600px){.wrap{padding:16px}.hdr{padding:0 16px}.stats{gap:8px}}
 </style>
 </head>
@@ -169,11 +231,38 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
 </header>
 
 <div class="wrap">
-  <div class="page-head">
-    <h2>Events</h2>
-    <button class="add-btn" onclick="openAddEvent()">+ Add Event</button>
+  <div class="page-tabs">
+    <button class="page-tab on" id="ptab-events" onclick="switchPageTab('events')">Events</button>
+    <button class="page-tab" id="ptab-leads" onclick="switchPageTab('leads')">Team Leads</button>
+    <button class="page-tab" id="ptab-photos" onclick="switchPageTab('photos')">Photos</button>
   </div>
-  <div id="events-list"><div class="loading">Loading...</div></div>
+
+  <!-- Events panel -->
+  <div id="events-panel">
+    <div class="page-head">
+      <h2>Events</h2>
+      <button class="add-btn" onclick="openAddEvent()">+ Add Event</button>
+    </div>
+    <div id="events-list"><div class="loading">Loading...</div></div>
+  </div>
+
+  <!-- Photos panel -->
+  <div id="photos-panel" style="display:none">
+    <div class="page-head">
+      <h2>Photos</h2>
+      <button class="add-btn" onclick="openPhotoUpload()">+ Upload Photo</button>
+    </div>
+    <div id="photos-list"><div class="loading">Loading...</div></div>
+  </div>
+
+  <!-- Team Leads panel -->
+  <div id="leads-panel" style="display:none">
+    <div class="page-head">
+      <h2>Team Leads</h2>
+      <button class="add-btn" onclick="openLeadModal()">+ Add Lead</button>
+    </div>
+    <div id="leads-list"><div class="loading">Loading...</div></div>
+  </div>
 </div>
 
 <!-- ── EVENT MODAL ── -->
@@ -188,12 +277,22 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
       <div class="em-tabs" id="em-tabs">
         <button class="em-tab on" id="em-tab-info" onclick="showModalTab('info')">Info</button>
         <button class="em-tab" id="em-tab-apps" onclick="showModalTab('apps')">Applicants</button>
+        <button class="em-tab" id="em-tab-chat" onclick="showModalTab('chat')">Chat</button>
       </div>
     </div>
     <div class="em-body">
       <div id="em-info-panel"></div>
       <div id="em-apps-panel" style="display:none"></div>
       <div id="em-detail-panel" style="display:none"></div>
+      <div id="em-chat-panel" style="display:none">
+        <div class="adm-chat-wrap">
+          <div class="adm-chat-msgs" id="adm-chat-msgs"></div>
+          <div class="adm-chat-input-row">
+            <input class="adm-chat-input" id="adm-chat-input" placeholder="Message group as team lead..." maxlength="500" onkeydown="if(event.key==='Enter')sendAdminChatMsg()">
+            <button class="adm-chat-send" onclick="sendAdminChatMsg()">Send</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -231,25 +330,218 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Fredoka,system-ui,sans-
   </div>
 </div>
 
+<!-- ── PHOTO UPLOAD MODAL ── -->
+<div class="sm-overlay" id="photo-overlay" style="display:none">
+  <div class="sm-modal">
+    <h3>Upload Photo</h3>
+    <p class="sub">Photos appear in the community feed and events gallery.</p>
+    <div class="fg">
+      <label>Photo <span style="font-weight:400;opacity:.6">(required)</span></label>
+      <div class="photo-drop" id="pu-drop" ondragover="puDragOver(event)" ondragleave="puDragLeave(event)" ondrop="puDrop(event)" onclick="puDropClick()">
+        <div id="pu-drop-empty">
+          <div class="photo-drop-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <p class="photo-drop-hint">Drop a photo here or <span>click to browse</span></p>
+          <p class="photo-drop-sub">JPG, PNG, HEIC</p>
+        </div>
+        <div id="pu-drop-preview" style="display:none" class="photo-prev-row">
+          <img id="pu-prev-img" src="" alt="" style="width:60px;height:60px;object-fit:cover;border-radius:8px">
+          <div><div class="photo-prev-name" id="pu-prev-name">Photo ready</div><button class="photo-clear-btn" onclick="puClearPhoto(event)">Remove</button></div>
+        </div>
+        <div id="pu-drop-loading" style="display:none" class="photo-uploading">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="animation:spin .8s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          Uploading...
+        </div>
+        <input type="file" id="pu-file" accept="image/*" style="display:none" onchange="puFileSelected(event)">
+      </div>
+    </div>
+    <div class="fg"><label>Caption <span style="font-weight:400;opacity:.6">(optional)</span></label><input id="pu-caption" type="text" placeholder="Short description..."></div>
+    <div class="fg">
+      <label>Event <span style="font-weight:400;opacity:.6">(optional)</span></label>
+      <select id="pu-event" style="width:100%;background:var(--soft);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font:15px Fredoka;color:var(--ink);outline:none">
+        <option value="">— No event —</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="closePhotoUpload()">Cancel</button>
+      <button class="m-confirm" id="pu-save-btn" onclick="savePhoto()">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TEAM LEAD MODAL ── -->
+<div class="sm-overlay" id="lead-overlay">
+  <div class="sm-modal">
+    <h3 id="lead-modal-title">Add Team Lead</h3>
+    <p class="sub">Lead profile shown to approved community members.</p>
+    <div class="two-col">
+      <div class="fg"><label>First Name</label><input id="lead-first" type="text" placeholder="Jordan"></div>
+      <div class="fg"><label>Last Name</label><input id="lead-last" type="text" placeholder="Smith"></div>
+    </div>
+    <div class="fg"><label>Bio</label><textarea id="lead-bio" placeholder="Tell the community a little about this lead..."></textarea></div>
+    <div class="fg">
+      <label>Photo <span style="font-weight:400;opacity:.6">(optional)</span></label>
+      <div class="photo-drop" id="photo-drop"
+           ondragover="photoDragOver(event)" ondragleave="photoDragLeave(event)" ondrop="photoDrop(event)"
+           onclick="photoDropClick()">
+        <div id="photo-drop-empty">
+          <div class="photo-drop-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <p class="photo-drop-hint">Drop a photo here or <span>click to browse</span></p>
+          <p class="photo-drop-sub">JPG or PNG</p>
+        </div>
+        <div id="photo-drop-preview" style="display:none" class="photo-prev-row">
+          <img id="photo-prev-img" src="" alt="">
+          <div>
+            <div class="photo-prev-name" id="photo-prev-name">Photo ready</div>
+            <button class="photo-clear-btn" onclick="clearLeadPhoto(event)">Remove</button>
+          </div>
+        </div>
+        <div id="photo-drop-loading" style="display:none" class="photo-uploading">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="animation:spin .8s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          Uploading...
+        </div>
+        <input type="file" id="photo-file" accept="image/*" style="display:none" onchange="photoFileSelected(event)">
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="closeLeadModal()">Cancel</button>
+      <button class="m-confirm" id="lead-save-btn" onclick="saveLead()">Save Lead</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://mtzdxmlzjmitghwoarxj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NOHl8QLMRb0ksMoQv3TdkA_SGOES5bT';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const RESEND_KEY = 're_YOUR_RESEND_KEY_HERE';
+
+async function sendEmail(app, type, ev, denyNote) {
+  const isApproved = type === 'approved';
+  const evName = ev ? ev.name : app.event_name;
+  const evDate = ev ? `${ev.month} ${ev.day}` : '';
+  const evLoc  = ev?.location || '';
+
+  // Cloud shapes matching website hero
+  const bgClouds = `
+    <svg width="540" height="100%" viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;margin:0" aria-hidden="true">
+      <rect width="540" height="220" fill="#CFE8FF"/>
+      <g fill="#fff" opacity=".85">
+        <circle cx="58" cy="68" r="30"/><circle cx="98" cy="46" r="42"/><circle cx="143" cy="72" r="26"/>
+        <rect x="36" y="70" width="130" height="28" rx="14"/>
+      </g>
+      <g fill="#fff" opacity=".65">
+        <circle cx="402" cy="148" r="32"/><circle cx="446" cy="124" r="44"/><circle cx="490" cy="152" r="28"/>
+        <rect x="380" y="150" width="136" height="30" rx="15"/>
+      </g>
+      <g fill="#fff" opacity=".4">
+        <circle cx="28" cy="168" r="16"/><circle cx="52" cy="154" r="22"/><circle cx="78" cy="170" r="14"/>
+        <rect x="16" y="170" width="76" height="16" rx="8"/>
+        <circle cx="466" cy="52" r="13"/><circle cx="488" cy="40" r="17"/><circle cx="510" cy="54" r="11"/>
+      </g>
+      <text x="270" y="142" text-anchor="middle"
+        font-family="Modak,serif" font-size="84"
+        fill="#ffffff" stroke="#2F7BF6" stroke-width="5" paint-order="stroke fill"
+        filter="url(#shadow)">cloud</text>
+      <text x="270" y="208" text-anchor="middle"
+        font-family="Modak,serif" font-size="84"
+        fill="#ffffff" stroke="#2F7BF6" stroke-width="5" paint-order="stroke fill"
+        filter="url(#shadow)">kids</text>
+      <defs>
+        <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+          <feDropShadow dx="0" dy="7" stdDeviation="0" flood-color="#1A4AA6" flood-opacity=".45"/>
+        </filter>
+      </defs>
+    </svg>`;
+
+  const wrap = (content, plainText) => `<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>@import url('https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&display=swap');</style>
+</head>
+<body style="margin:0;padding:0;background:#CFE8FF;font-family:'Fredoka','Helvetica Neue',Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#CFE8FF;padding:24px 0 36px">
+<tr><td align="center">
+<table width="540" cellpadding="0" cellspacing="0" style="max-width:540px;width:100%">
+  <tr><td style="padding:0;line-height:0">${bgClouds}</td></tr>
+  <tr><td style="background:#ffffff;padding:32px 36px 36px;border-radius:0 0 20px 20px;box-shadow:0 8px 40px rgba(20,33,61,.1)">
+    ${content}
+  </td></tr>
+  <tr><td style="padding:18px;text-align:center">
+    <p style="margin:0;font-size:13px;color:#5A7DAA;font-family:'Fredoka',sans-serif">Cloud Kids &nbsp;·&nbsp; <a href="https://wearcloudkids.com" style="color:#2F7BF6;text-decoration:none">wearcloudkids.com</a></p>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body></html>`;
+
+  const approvedContent = `
+<p style="margin:0 0 12px;font-size:28px;font-weight:700;color:#14213D;line-height:1.15;font-family:'Fredoka',sans-serif">You're in, ${app.first_name}! 🎉</p>
+<p style="margin:0 0 20px;font-size:16px;color:#14213D;line-height:1.55;font-family:'Fredoka',sans-serif">We are so pumped to have you. This is going to be a day you never forget.</p>
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#CFE8FF;border-radius:14px;margin:0 0 20px">
+  <tr><td style="padding:18px 22px">
+    <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#2F7BF6;font-family:'Fredoka',sans-serif">Your event</p>
+    <p style="margin:0 0 2px;font-size:19px;font-weight:700;color:#14213D;font-family:'Fredoka',sans-serif">${evName}${evDate ? ' &nbsp;&middot;&nbsp; '+evDate : ''}</p>
+    ${evLoc ? `<p style="margin:0;font-size:14px;color:#5A7DAA;font-family:'Fredoka',sans-serif">&#128205; ${evLoc}</p>` : ''}
+  </td></tr>
+</table>
+<p style="margin:0 0 20px;font-size:15px;color:#14213D;line-height:1.55;font-family:'Fredoka',sans-serif">Watch your inbox. Full details and travel info are on the way.</p>
+<p style="margin:0 0 6px;font-size:14px;color:#7A95C0;font-family:'Fredoka',sans-serif">With love,</p>
+<img src="https://cloud-kids.vercel.app/email-signoff.png" alt="cloud kids team" width="180" style="display:block;border:0">`;
+
+  const deniedContent = `
+<p style="margin:0 0 12px;font-size:28px;font-weight:700;color:#14213D;line-height:1.15;font-family:'Fredoka',sans-serif">Thank you, ${app.first_name}.</p>
+<p style="margin:0 0 20px;font-size:16px;color:#14213D;line-height:1.55;font-family:'Fredoka',sans-serif">We gave the spot for <strong>${evName}</strong> to another community member. We really do hope to see you at the next event though. Apply again when it drops. We will be rooting for you.</p>
+${denyNote ? `<table width="100%" cellpadding="0" cellspacing="0" style="background:#CFE8FF;border-radius:14px;border-left:4px solid #2F7BF6;margin:0 0 20px"><tr><td style="padding:16px 20px"><p style="margin:0;font-size:14px;color:#14213D;line-height:1.55;font-family:'Fredoka',sans-serif">${denyNote}</p></td></tr></table>` : ''}
+<p style="margin:0 0 6px;font-size:14px;color:#7A95C0;font-family:'Fredoka',sans-serif">With love,</p>
+<img src="https://cloud-kids.vercel.app/email-signoff.png" alt="cloud kids team" width="180" style="display:block;border:0">`;
+
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'Cloud Kids <noreply@wearcloudkids.com>',
+        to: [app.email],
+        subject: isApproved
+          ? `You got a spot, ${app.first_name}! ☁️`
+          : `We see you, ${app.first_name} ☁️`,
+        html: wrap(isApproved ? approvedContent : deniedContent),
+        text: isApproved
+          ? `You got a spot, ${app.first_name}!\n\nWe are so pumped to have you. Event: ${evName}${evDate ? ' on '+evDate : ''}${evLoc ? ' at '+evLoc : ''}.\n\nWatch your inbox for details.\n\nCloud Kids\nwearcloudkids.com`
+          : `Thank you, ${app.first_name}.\n\nYou applied for ${evName} and that means everything to us. Spots were tight this time. You are still a Cloud Kid.\n${denyNote ? '\n'+denyNote+'\n' : ''}\nKeep showing up. The next event is coming.\n\nCloud Kids\nwearcloudkids.com`
+      })
+    });
+  } catch(e) { console.warn('Email send failed', e); }
+}
 
 let allEvents = [];
 let allApps = [];
+let allTeamLeads = [];
 let activeEventId = null;
 let activeAppId = null;
 let delEventId = null;
 let modalTab = 'info';
+let editingLeadId = null;
+
+function switchPageTab(tab) {
+  document.querySelectorAll('.page-tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('ptab-'+tab).classList.add('on');
+  document.getElementById('events-panel').style.display = tab==='events' ? '' : 'none';
+  document.getElementById('leads-panel').style.display = tab==='leads' ? '' : 'none';
+  document.getElementById('photos-panel').style.display = tab==='photos' ? '' : 'none';
+  if (tab==='leads') renderTeamLeads();
+  if (tab==='photos') loadAdminPhotos();
+}
 
 async function init() {
-  const [evRes, apRes] = await Promise.all([
+  const [evRes, apRes, leadRes] = await Promise.all([
     sb.from('events').select('*').order('day'),
-    sb.from('applications').select('*').order('created_at', {ascending:false})
+    sb.from('applications').select('*').order('created_at', {ascending:false}),
+    sb.from('team_leads').select('*').order('first_name')
   ]);
   allEvents = evRes.data || [];
   allApps = apRes.data || [];
+  allTeamLeads = leadRes.data || [];
   renderEvents();
 }
 
@@ -300,6 +592,7 @@ function openEventModal(eventId) {
 
 function closeEventModal() {
   document.getElementById('ev-overlay').classList.remove('open');
+  if (adminChatChannel) { adminChatChannel.unsubscribe(); adminChatChannel = null; }
   activeEventId = null;
   activeAppId = null;
 }
@@ -315,9 +608,11 @@ function showModalTab(tab) {
   document.getElementById('em-info-panel').style.display = tab==='info' ? '' : 'none';
   document.getElementById('em-apps-panel').style.display = tab==='apps' ? '' : 'none';
   document.getElementById('em-detail-panel').style.display = 'none';
+  document.getElementById('em-chat-panel').style.display = tab==='chat' ? '' : 'none';
 
   if (tab === 'info') renderInfoPanel();
   if (tab === 'apps') renderAppsPanel();
+  if (tab === 'chat') loadAdminChat();
 }
 
 function renderInfoPanel(editMode = false) {
@@ -330,15 +625,20 @@ function renderInfoPanel(editMode = false) {
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const monthOpts = months.map(m=>`<option${m===e.month?' selected':''}>${m}</option>`).join('');
 
+  const lbl = s => `<label style="font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;display:block;margin-bottom:5px">${s}</label>`;
+  const leadOpts = `<option value="">No lead assigned</option>` + allTeamLeads.map(l=>`<option value="${l.id}"${l.id===e.team_lead_id?' selected':''}>${l.first_name} ${l.last_name}</option>`).join('');
+  const assignedLead = allTeamLeads.find(l=>l.id===e.team_lead_id);
+
   document.getElementById('em-info-panel').innerHTML = editMode ? `
 <div class="info-edit">
-  <div class="fg"><label style="font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;display:block;margin-bottom:5px">Event Name</label><input id="ei-name" value="${e.name.replace(/"/g,'&quot;')}"></div>
+  <div class="fg">${lbl('Event Name')}<input id="ei-name" value="${e.name.replace(/"/g,'&quot;')}"></div>
   <div class="two-col">
-    <div class="fg"><label style="font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;display:block;margin-bottom:5px">Month</label><select id="ei-month">${monthOpts}</select></div>
-    <div class="fg"><label style="font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;display:block;margin-bottom:5px">Day</label><input id="ei-day" type="number" min="1" max="31" value="${e.day}"></div>
+    <div class="fg">${lbl('Month')}<select id="ei-month">${monthOpts}</select></div>
+    <div class="fg">${lbl('Day')}<input id="ei-day" type="number" min="1" max="31" value="${e.day}"></div>
   </div>
-  <div class="fg"><label style="font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;display:block;margin-bottom:5px">Location</label><input id="ei-loc" value="${e.location.replace(/"/g,'&quot;')}"></div>
-  <div class="fg"><label style="font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;display:block;margin-bottom:5px">Description</label><textarea id="ei-desc">${e.description||''}</textarea></div>
+  <div class="fg">${lbl('Location')}<input id="ei-loc" value="${e.location.replace(/"/g,'&quot;')}"></div>
+  <div class="fg">${lbl('Description')}<textarea id="ei-desc">${e.description||''}</textarea></div>
+  <div class="fg">${lbl('Team Lead')}<select id="ei-lead">${leadOpts}</select></div>
   <div class="save-row">
     <button class="cancel-edit-btn" onclick="renderInfoPanel(false)">Cancel</button>
     <button class="save-ev-btn" id="save-ev-btn" onclick="saveEventInfo()">Save changes</button>
@@ -348,6 +648,21 @@ function renderInfoPanel(editMode = false) {
 <div class="ev-detail-row"><div class="ev-detail-label">Date</div><div class="ev-detail-val">${e.month} ${e.day}</div></div>
 <div class="ev-detail-row"><div class="ev-detail-label">Location</div><div class="ev-detail-val">${e.location}</div></div>
 ${e.description ? `<div class="ev-detail-row"><div class="ev-detail-label">About</div><div class="ev-detail-val">${e.description}</div></div>` : ''}
+<div class="ev-detail-row">
+  <div class="ev-detail-label">Team Lead</div>
+  <div class="ev-detail-val">
+    ${assignedLead ? `
+    <div class="assigned-lead-row">
+      <div class="mini-av">${assignedLead.photo_url ? `<img src="${assignedLead.photo_url}" alt="">` : (assignedLead.first_name[0]+(assignedLead.last_name[0]||'')).toUpperCase()}</div>
+      <span style="font:600 15px Fredoka">${assignedLead.first_name} ${assignedLead.last_name}</span>
+      <button class="assign-btn" onclick="showAssignRow()">Change</button>
+    </div>` : `<button class="assign-btn" onclick="showAssignRow()">+ Assign lead</button>`}
+    <div id="assign-row" style="display:none" class="assign-select-row">
+      <select id="assign-select">${leadOpts}</select>
+      <button class="assign-save-btn" onclick="saveLeadAssignment()">Save</button>
+    </div>
+  </div>
+</div>
 <div class="info-stats">
   <div class="info-stat"><div class="n">${apps.length}</div><div class="l">Total</div></div>
   <div class="info-stat"><div class="n">${pending}</div><div class="l">Pending</div></div>
@@ -367,15 +682,21 @@ async function saveEventInfo() {
   if (!name||!day||!location) { alert('Name, day, and location are required.'); return; }
   const btn = document.getElementById('save-ev-btn');
   btn.disabled=true; btn.textContent='Saving...';
-  const {error} = await sb.from('events').update({name,month,day,location,description}).eq('id',activeEventId);
+  const team_lead_id = document.getElementById('ei-lead').value || null;
+  const {error} = await sb.from('events').update({name,month,day,location,description,team_lead_id}).eq('id',activeEventId);
   if (error) { btn.disabled=false; btn.textContent='Save changes'; alert('Error saving.'); return; }
-  // Update local data
   const ev = allEvents.find(x=>x.id===activeEventId);
-  Object.assign(ev, {name,month,day,location,description});
+  Object.assign(ev, {name,month,day,location,description,team_lead_id});
   // Update modal title + event card
   document.getElementById('em-title').textContent = name;
   renderEvents();
   renderInfoPanel(false);
+}
+
+function getDeniedCount(email) {
+  const userApps = allApps.filter(a => a.email === email);
+  if (userApps.some(a => a.status === 'approved')) return 0;
+  return userApps.filter(a => a.status === 'denied').length;
 }
 
 function renderAppsPanel() {
@@ -386,17 +707,21 @@ function renderAppsPanel() {
     document.getElementById('em-apps-panel').innerHTML = '<div class="empty-apps">No applications yet for this event.</div>';
     return;
   }
-  document.getElementById('em-apps-panel').innerHTML = apps.map(a => `
-<div class="app-row" onclick="openApplicantDetail('${a.id}')">
+  document.getElementById('em-apps-panel').innerHTML = apps.map(a => {
+    const denied = getDeniedCount(a.email);
+    const triesPill = denied > 0 ? `<span class="tries-pill" title="Denied ${denied} time${denied>1?'s':''} total">${denied}×</span>` : '';
+    return `<div class="app-row" onclick="openApplicantDetail('${a.id}')">
   <div class="app-row-info">
     <div class="app-row-name">${a.first_name} ${a.last_name}</div>
     <div class="app-row-sub">${a.zip}${a.email ? ' · '+a.email : ''}</div>
   </div>
   <div class="app-row-right">
+    ${triesPill}
     <span class="status-badge ${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span>
     <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
   </div>
-</div>`).join('');
+</div>`;
+  }).join('');
 }
 
 function openApplicantDetail(appId) {
@@ -409,8 +734,12 @@ function openApplicantDetail(appId) {
 
   const canAct = a.status === 'pending';
   document.getElementById('em-detail-panel').style.display = '';
+  const deniedCount = getDeniedCount(a.email);
   document.getElementById('em-detail-panel').innerHTML = `
-<div class="app-detail-name">${a.first_name} ${a.last_name}</div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+  <div class="app-detail-name" style="margin-bottom:0">${a.first_name} ${a.last_name}</div>
+  ${deniedCount > 0 ? `<span class="tries-pill" title="Denied ${deniedCount} time${deniedCount>1?'s':''} total">${deniedCount}× denied</span>` : ''}
+</div>
 <div class="app-detail-status"><span class="status-badge ${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span></div>
 <div class="app-detail-field"><label>Email</label><p>${a.email}</p></div>
 <div class="app-detail-field"><label>Phone</label><p>${a.phone}</p></div>
@@ -449,6 +778,8 @@ async function approveApp(id) {
   await sb.from('applications').update({status:'approved',admin_note:''}).eq('id',id);
   const a = allApps.find(x=>x.id===id);
   if(a) a.status='approved';
+  const ev = allEvents.find(x=>x.id===a?.event_id);
+  sendEmail(a, 'approved', ev);
   backToApplicants();
 }
 
@@ -457,6 +788,8 @@ async function denyApp(id) {
   await sb.from('applications').update({status:'denied',admin_note:note}).eq('id',id);
   const a = allApps.find(x=>x.id===id);
   if(a){ a.status='denied'; a.admin_note=note; }
+  const ev = allEvents.find(x=>x.id===a?.event_id);
+  sendEmail(a, 'denied', ev, note);
   backToApplicants();
 }
 
@@ -495,7 +828,6 @@ async function addEvent() {
   document.getElementById('ev-day').value='';
   document.getElementById('ev-loc').value='';
   document.getElementById('ev-desc').value='';
-  renderStats();
   renderEvents();
 }
 
@@ -512,8 +844,334 @@ async function confirmDel() {
   await sb.from('events').delete().eq('id', delEventId);
   allEvents = allEvents.filter(e=>e.id!==delEventId);
   closeDel();
-  renderStats();
   renderEvents();
+}
+
+// ── Team Leads ──
+function leadAvHtml(lead, size=54) {
+  const initials = (lead.first_name[0]+(lead.last_name[0]||'')).toUpperCase();
+  return lead.photo_url
+    ? `<div class="lead-av" style="width:${size}px;height:${size}px"><img src="${lead.photo_url}" alt="${initials}" onerror="this.parentNode.textContent='${initials}'"></div>`
+    : `<div class="lead-av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.35)}px">${initials}</div>`;
+}
+
+function renderTeamLeads() {
+  const el = document.getElementById('leads-list');
+  if (!allTeamLeads.length) {
+    el.innerHTML = '<div class="leads-empty">No team leads yet. Add your first one above.</div>';
+    return;
+  }
+  el.innerHTML = allTeamLeads.map(l => `
+<div class="lead-card">
+  ${leadAvHtml(l)}
+  <div class="lead-info">
+    <div class="lead-name">${escChat(l.first_name)} ${escChat(l.last_name)}</div>
+    <div class="lead-bio-preview">${escChat(l.bio||'No bio yet')}</div>
+  </div>
+  <div class="lead-actions">
+    <button class="lead-edit-btn" onclick="openLeadModal('${l.id}')">Edit</button>
+    <button class="lead-del-btn" onclick="deleteLead('${l.id}')">Delete</button>
+  </div>
+</div>`).join('');
+}
+
+let currentPhotoUrl = null;
+
+function openLeadModal(id) {
+  editingLeadId = id || null;
+  document.getElementById('lead-modal-title').textContent = id ? 'Edit Team Lead' : 'Add Team Lead';
+  document.getElementById('lead-save-btn').textContent = id ? 'Save Changes' : 'Save Lead';
+  document.getElementById('photo-file').value = '';
+  if (id) {
+    const l = allTeamLeads.find(x=>x.id===id);
+    document.getElementById('lead-first').value = l.first_name;
+    document.getElementById('lead-last').value = l.last_name;
+    document.getElementById('lead-bio').value = l.bio || '';
+    currentPhotoUrl = l.photo_url || null;
+    if (currentPhotoUrl) showLeadPhotoPreview(currentPhotoUrl, 'Current photo');
+    else resetPhotoZone();
+  } else {
+    document.getElementById('lead-first').value = '';
+    document.getElementById('lead-last').value = '';
+    document.getElementById('lead-bio').value = '';
+    currentPhotoUrl = null;
+    resetPhotoZone();
+  }
+  document.getElementById('lead-overlay').classList.add('open');
+}
+
+function closeLeadModal() {
+  document.getElementById('lead-overlay').classList.remove('open');
+  editingLeadId = null;
+}
+
+document.getElementById('lead-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('lead-overlay')) closeLeadModal();
+});
+
+// ── Photo drag-and-drop ──
+function photoDropClick() {
+  document.getElementById('photo-file').click();
+}
+
+function photoDragOver(e) {
+  e.preventDefault();
+  document.getElementById('photo-drop').classList.add('drag-over');
+}
+
+function photoDragLeave(e) {
+  document.getElementById('photo-drop').classList.remove('drag-over');
+}
+
+async function photoDrop(e) {
+  e.preventDefault();
+  document.getElementById('photo-drop').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) await uploadPhotoFile(file);
+}
+
+async function photoFileSelected(e) {
+  const file = e.target.files[0];
+  if (file) await uploadPhotoFile(file);
+}
+
+async function uploadPhotoFile(file) {
+  document.getElementById('photo-drop-empty').style.display = 'none';
+  document.getElementById('photo-drop-preview').style.display = 'none';
+  document.getElementById('photo-drop-loading').style.display = '';
+  try {
+    const ext = file.name.split('.').pop().toLowerCase() || 'jpg';
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    const { data, error } = await sb.storage.from('team-lead-photos').upload(path, file, { upsert: true });
+    if (error) throw error;
+    const { data: { publicUrl } } = sb.storage.from('team-lead-photos').getPublicUrl(data.path);
+    currentPhotoUrl = publicUrl;
+    showLeadPhotoPreview(publicUrl, file.name);
+  } catch (err) {
+    alert('Upload failed. Please try again.');
+    resetPhotoZone();
+  }
+}
+
+function showLeadPhotoPreview(url, name) {
+  document.getElementById('photo-drop-loading').style.display = 'none';
+  document.getElementById('photo-drop-empty').style.display = 'none';
+  document.getElementById('photo-prev-img').src = url;
+  document.getElementById('photo-prev-name').textContent = name || 'Photo ready';
+  document.getElementById('photo-drop-preview').style.display = '';
+}
+
+function resetPhotoZone() {
+  document.getElementById('photo-drop-loading').style.display = 'none';
+  document.getElementById('photo-drop-preview').style.display = 'none';
+  document.getElementById('photo-drop-empty').style.display = '';
+  currentPhotoUrl = null;
+}
+
+function clearLeadPhoto(e) {
+  e.stopPropagation();
+  resetPhotoZone();
+  document.getElementById('photo-file').value = '';
+}
+
+async function saveLead() {
+  const first = document.getElementById('lead-first').value.trim();
+  const last = document.getElementById('lead-last').value.trim();
+  const bio = document.getElementById('lead-bio').value.trim();
+  const photo_url = currentPhotoUrl || null;
+  if (!first || !last) { alert('First and last name are required.'); return; }
+  const btn = document.getElementById('lead-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  if (editingLeadId) {
+    const {error} = await sb.from('team_leads').update({first_name:first,last_name:last,bio,photo_url}).eq('id',editingLeadId);
+    if (error) { btn.disabled=false; btn.textContent='Save Changes'; alert('Error saving.'); return; }
+    const l = allTeamLeads.find(x=>x.id===editingLeadId);
+    Object.assign(l, {first_name:first, last_name:last, bio, photo_url});
+  } else {
+    const {data,error} = await sb.from('team_leads').insert({first_name:first,last_name:last,bio,photo_url}).select().single();
+    if (error) { btn.disabled=false; btn.textContent='Save Lead'; alert('Error saving.'); return; }
+    allTeamLeads.push(data);
+    allTeamLeads.sort((a,b)=>a.first_name.localeCompare(b.first_name));
+  }
+  btn.disabled=false;
+  closeLeadModal();
+  renderTeamLeads();
+}
+
+async function deleteLead(id) {
+  if (!confirm('Remove this team lead? Events assigned to them will be unassigned.')) return;
+  await sb.from('team_leads').delete().eq('id', id);
+  allTeamLeads = allTeamLeads.filter(l=>l.id!==id);
+  allEvents.forEach(e=>{ if(e.team_lead_id===id) e.team_lead_id=null; });
+  renderTeamLeads();
+}
+
+function showAssignRow() {
+  const row = document.getElementById('assign-row');
+  if (row) row.style.display = row.style.display === 'none' ? '' : 'none';
+}
+
+async function saveLeadAssignment() {
+  const val = document.getElementById('assign-select').value || null;
+  await sb.from('events').update({team_lead_id: val}).eq('id', activeEventId);
+  const ev = allEvents.find(x=>x.id===activeEventId);
+  if (ev) ev.team_lead_id = val;
+  renderInfoPanel(false);
+}
+
+// ── Admin Chat ──
+let adminChatChannel = null;
+
+async function loadAdminChat() {
+  const el = document.getElementById('adm-chat-msgs');
+  el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:14px">Loading...</div>';
+
+  const {data} = await sb.from('messages').select('*').eq('event_id', activeEventId).order('created_at');
+  renderAdminChatMsgs(data || []);
+
+  if (adminChatChannel) adminChatChannel.unsubscribe();
+  adminChatChannel = sb.channel('admin-chat-'+activeEventId)
+    .on('postgres_changes', {event:'INSERT',schema:'public',table:'messages',filter:`event_id=eq.${activeEventId}`}, () => {
+      sb.from('messages').select('*').eq('event_id',activeEventId).order('created_at').then(({data}) => {
+        renderAdminChatMsgs(data||[]);
+      });
+    })
+    .subscribe();
+}
+
+function renderAdminChatMsgs(msgs) {
+  const el = document.getElementById('adm-chat-msgs');
+  if (!msgs.length) {
+    el.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:14px">No messages yet. Send the group a note to get started!</div>';
+    return;
+  }
+  el.innerHTML = msgs.map(m => {
+    const timeStr = new Date(m.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    return `<div class="adm-chat-msg">
+  <div class="adm-chat-name">${escChat(m.sender_name)}${m.is_lead ? '<span class="adm-lead-badge">team lead</span>' : ''} &nbsp;·&nbsp; ${timeStr}</div>
+  <div class="adm-bubble ${m.is_lead ? 'lead' : 'member'}">${escChat(m.content)}</div>
+</div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function sendAdminChatMsg() {
+  const input = document.getElementById('adm-chat-input');
+  const content = input.value.trim();
+  if (!content || !activeEventId) return;
+  input.value = '';
+  const ev = allEvents.find(x=>x.id===activeEventId);
+  await sb.from('messages').insert({
+    event_id: activeEventId,
+    event_name: ev?.name || '',
+    sender_name: 'Team Lead',
+    is_lead: true,
+    content
+  });
+}
+
+function escChat(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Photos ──
+let allAdminPhotos = [];
+let puCurrentUrl = null;
+
+async function loadAdminPhotos() {
+  document.getElementById('photos-list').innerHTML = '<div class="loading">Loading...</div>';
+  const {data} = await sb.from('photos').select('*').order('created_at', {ascending: false});
+  allAdminPhotos = data || [];
+  renderAdminPhotos();
+}
+
+function renderAdminPhotos() {
+  const el = document.getElementById('photos-list');
+  if (!allAdminPhotos.length) {
+    el.innerHTML = '<p style="text-align:center;color:var(--muted);padding:40px">No photos yet. Upload the first one!</p>';
+    return;
+  }
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:4px 0">${
+    allAdminPhotos.map(p => `
+    <div style="position:relative;border-radius:12px;overflow:hidden;background:var(--soft)">
+      <img src="${escChat(p.url)}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;display:block">
+      <div style="padding:8px 10px">
+        ${p.caption ? `<div style="font:600 12px Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escChat(p.caption)}</div>` : ''}
+        ${p.event_name ? `<div style="font-size:11px;color:var(--muted)">${escChat(p.event_name)}</div>` : ''}
+      </div>
+      <button onclick="deletePhoto('${p.id}')" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:#fff;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center">×</button>
+    </div>`).join('')
+  }</div>`;
+}
+
+async function deletePhoto(id) {
+  if (!confirm('Delete this photo?')) return;
+  await sb.from('photos').delete().eq('id', id);
+  allAdminPhotos = allAdminPhotos.filter(p => p.id !== id);
+  renderAdminPhotos();
+}
+
+function openPhotoUpload() {
+  puCurrentUrl = null;
+  document.getElementById('pu-caption').value = '';
+  puResetDrop();
+  // Populate event select
+  const sel = document.getElementById('pu-event');
+  sel.innerHTML = '<option value="">— No event —</option>' +
+    allEvents.map(e => `<option value="${e.id}" data-name="${escChat(e.name||'')}">  ${escChat(e.name||'')}</option>`).join('');
+  document.getElementById('photo-overlay').style.display = 'flex';
+}
+
+function closePhotoUpload() {
+  document.getElementById('photo-overlay').style.display = 'none';
+  puCurrentUrl = null;
+}
+
+function puResetDrop() {
+  document.getElementById('pu-drop-empty').style.display = '';
+  document.getElementById('pu-drop-preview').style.display = 'none';
+  document.getElementById('pu-drop-loading').style.display = 'none';
+  puCurrentUrl = null;
+}
+
+function puDropClick() { document.getElementById('pu-file').click(); }
+function puDragOver(e) { e.preventDefault(); document.getElementById('pu-drop').classList.add('drag-over'); }
+function puDragLeave(e) { document.getElementById('pu-drop').classList.remove('drag-over'); }
+async function puDrop(e) { e.preventDefault(); document.getElementById('pu-drop').classList.remove('drag-over'); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) await puUpload(f); }
+async function puFileSelected(e) { const f = e.target.files[0]; if (f) await puUpload(f); }
+
+async function puUpload(file) {
+  document.getElementById('pu-drop-empty').style.display = 'none';
+  document.getElementById('pu-drop-preview').style.display = 'none';
+  document.getElementById('pu-drop-loading').style.display = 'flex';
+  const ext = file.name.split('.').pop().toLowerCase() || 'jpg';
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const {data, error} = await sb.storage.from('event-photos').upload(path, file, {upsert: true});
+  if (error) { alert('Upload failed: ' + error.message); puResetDrop(); return; }
+  const {data:{publicUrl}} = sb.storage.from('event-photos').getPublicUrl(data.path);
+  puCurrentUrl = publicUrl;
+  document.getElementById('pu-drop-loading').style.display = 'none';
+  document.getElementById('pu-prev-img').src = publicUrl;
+  document.getElementById('pu-prev-name').textContent = file.name;
+  document.getElementById('pu-drop-preview').style.display = 'flex';
+}
+
+function puClearPhoto(e) { e.stopPropagation(); puResetDrop(); }
+
+async function savePhoto() {
+  if (!puCurrentUrl) { alert('Please upload a photo first.'); return; }
+  const caption = document.getElementById('pu-caption').value.trim() || null;
+  const sel = document.getElementById('pu-event');
+  const event_id = sel.value || null;
+  const event_name = event_id ? sel.options[sel.selectedIndex].dataset.name : null;
+  const btn = document.getElementById('pu-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  const {data, error} = await sb.from('photos').insert({url: puCurrentUrl, caption, event_id, event_name}).select().single();
+  btn.disabled = false; btn.textContent = 'Upload';
+  if (error) { alert('Error saving photo.'); return; }
+  allAdminPhotos.unshift(data);
+  renderAdminPhotos();
+  closePhotoUpload();
 }
 
 init();

@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Cloud Kids Community</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root{
   color-scheme:light dark;
   --sky:light-dark(#CFE8FF,#121638);
@@ -20,6 +21,7 @@
   --border:light-dark(#DCE9FF,#232848);
   --muted:light-dark(#7A95C0,#4A5A80);
   --safe-b:env(safe-area-inset-bottom,0px);
+  --cloud-shape:light-dark(#DCE9FF,#2A2F63);
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%}
@@ -29,7 +31,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .hdr-ck{font-family:Modak,sans-serif;font-size:26px;letter-spacing:2px;line-height:1;color:light-dark(#14213D,#fff);-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill}
 .hdr-sub{font:600 10px Fredoka;letter-spacing:3.5px;text-transform:uppercase;color:var(--deep);opacity:.65;padding-left:1px}
 .hdr-badge{background:var(--blue);color:#fff;font:600 11px Fredoka;padding:5px 12px;border-radius:999px;cursor:pointer;border:none}
-.tabs{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.tabs{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
 .tab{display:none;padding:20px 16px 24px;min-height:100%}
 .tab.active{display:block}
 .sect-head{margin-bottom:18px}
@@ -67,12 +69,50 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .ev-card h3{font:600 19px Fredoka;margin-bottom:7px;line-height:1.2}
 .ev-desc{font-size:14px;color:var(--ink);opacity:.75;margin-bottom:14px;line-height:1.5}
 .apply-btn{border:none;cursor:pointer;font:600 14px Fredoka;padding:10px 22px;border-radius:999px;background:var(--blue);color:#fff;transition:all .2s}
-.apply-btn.applied{background:light-dark(#D1FAE5,#1A3A2E);color:light-dark(#065F46,#6EE7B7);cursor:default}
-.apply-btn.denied{background:light-dark(#FFE4E1,#3A1A1A);color:light-dark(#991B1B,#FCA5A5);cursor:default}
-.photo-grid{columns:2;gap:10px}
-.photo-tile{break-inside:avoid;border-radius:14px;overflow:hidden;margin-bottom:10px;cursor:pointer;position:relative}
-.photo-tile svg{display:block;width:100%}
-.photo-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(10,15,40,.62));color:#fff;font:600 11px Fredoka;padding:18px 10px 8px;letter-spacing:.2px}
+.ev-status-pill{display:inline-flex;align-items:center;gap:5px;font:600 12px Fredoka;padding:4px 10px 4px 8px;border-radius:999px;flex-shrink:0;cursor:pointer;border:none;background:none;line-height:1;touch-action:manipulation}
+.ev-status-pill.approved{background:rgba(34,197,94,.15);color:#22C55E}
+.ev-status-pill.pending{background:rgba(234,179,8,.15);color:#D97706}
+.ev-status-pill.denied{background:rgba(239,68,68,.15);color:#EF4444}
+.ev-status-note{display:none;font-size:13px;line-height:1.4;padding:7px 11px;border-radius:10px;margin-top:8px}
+.ev-status-note.show{display:block}
+.ev-status-note.approved{background:rgba(34,197,94,.1);color:light-dark(#065F46,#6EE7B7)}
+.ev-status-note.pending{background:rgba(234,179,8,.1);color:light-dark(#92400E,#FCD34D)}
+.ev-status-note.denied{background:rgba(239,68,68,.1);color:light-dark(#991B1B,#FCA5A5)}
+.ev-card.selectable{cursor:pointer;border:2px solid transparent;transition:border-color .15s,box-shadow .15s}
+.ev-card.selectable:active{opacity:.85}
+.ev-card.selected{border-color:var(--blue);background:light-dark(#EEF8FF,#0D1A35)}
+.ev-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--bg);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-left:auto}
+.ev-card.selected .ev-check{background:var(--blue);border-color:var(--blue)}
+.apply-bar{flex-shrink:0;position:relative;z-index:1;background:var(--bg);border-top:1.5px solid transparent;padding:0 16px;overflow:hidden;max-height:0;transition:max-height .3s cubic-bezier(.4,0,.2,1),padding .3s,border-color .3s}
+.apply-bar.show{max-height:80px;padding:12px 16px;border-top-color:var(--border)}
+.apply-bar-btn{width:100%;background:var(--blue);color:#fff;font:600 17px Fredoka;padding:13px;border-radius:999px;border:none;cursor:pointer;box-shadow:0 4px 0 #1A4AA6}
+.photo-subtabs{display:flex;border-bottom:2px solid var(--border);margin:0 20px 16px}
+.photo-subtab{flex:1;background:none;border:none;padding:10px 0;font:600 15px Fredoka;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:color .15s,border-color .15s}
+.photo-subtab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.photo-grid{columns:2;gap:10px;padding:0 20px}
+.photo-tile{break-inside:avoid;border-radius:14px;overflow:hidden;margin-bottom:10px;position:relative;background:var(--soft)}
+.photo-tile img{display:block;width:100%;border-radius:14px}
+.photo-cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(10,15,40,.72));color:#fff;font:600 11px Fredoka;padding:22px 10px 8px;letter-spacing:.2px}
+.photo-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:15px}
+.photo-ev-card{margin:0 20px 16px;border-radius:18px;overflow:hidden;cursor:pointer;background:var(--soft);border:1.5px solid var(--border);touch-action:manipulation;width:calc(100% - 40px);text-align:left;font:inherit;color:inherit;display:block}
+.photo-ev-card:active{opacity:.85}
+.photo-ev-cover{width:100%;height:190px;object-fit:cover;display:block}
+.photo-ev-cover-placeholder{width:100%;height:190px;background:var(--border);display:flex;align-items:center;justify-content:center}
+.photo-ev-card-body{padding:14px 16px}
+.photo-ev-card-name{font:600 18px Fredoka;margin-bottom:3px}
+.photo-ev-card-meta{font-size:13px;color:var(--muted)}
+.photo-ev-detail-hdr{display:flex;align-items:center;gap:8px;padding:0 16px 12px;flex-shrink:0;min-width:0}
+.photo-ev-back{background:none;border:none;color:var(--blue);font:600 15px Fredoka;cursor:pointer;display:flex;align-items:center;gap:2px;padding:4px 0;flex-shrink:0;touch-action:manipulation}
+#photo-ev-detail-name{font:600 17px Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* Photo lightbox */
+#photo-lightbox{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;padding:0}
+#photo-lightbox.open{opacity:1}
+#photo-lb-img{max-width:100%;max-height:calc(100dvh - 120px);object-fit:contain;border-radius:4px;touch-action:pinch-zoom}
+#photo-lb-close{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;background:rgba(255,255,255,.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1;touch-action:manipulation;backdrop-filter:blur(8px)}
+#photo-lb-bar{position:fixed;bottom:0;left:0;right:0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.8));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#photo-lb-caption{color:rgba(255,255,255,.85);font:600 14px Fredoka;flex:1;line-height:1.3}
+.lb-action{background:rgba(255,255,255,.15);border:none;color:#fff;padding:9px 18px;border-radius:999px;font:600 14px Fredoka;cursor:pointer;display:flex;align-items:center;gap:6px;touch-action:manipulation;backdrop-filter:blur(8px);flex-shrink:0}
+.lb-action:active{opacity:.7}
 .av{width:68px;height:68px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font:600 26px Fredoka;color:#fff;margin:0 auto 14px}
 .prof-hdr{text-align:center;margin-bottom:22px}
 .prof-hdr h2{font:600 20px Fredoka}
@@ -104,16 +144,140 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .modal-submit:disabled{opacity:.5;cursor:default}
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:#14213D;color:#fff;padding:10px 22px;border-radius:999px;font:600 14px Fredoka;z-index:999;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Chat */
+.chat-icon-btn,.theme-btn{background:none;border:none;cursor:pointer;padding:6px;color:var(--blue);display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .15s}
+.chat-icon-btn{display:none}
+.chat-icon-btn.show{display:flex}
+.chat-icon-btn:active,.theme-btn:active{background:rgba(47,123,246,.12)}
+.chat-panel{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.chat-panel.open{transform:translateX(0)}
+.chat-ph{background:var(--sky);padding:14px 20px 12px;padding-top:calc(14px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(47,123,246,.25);flex-shrink:0;min-width:0}
+.chat-back{background:none;border:none;cursor:pointer;color:var(--blue);padding:4px;line-height:1;display:flex;align-items:center;flex-shrink:0;touch-action:manipulation}
+.chat-ph-title{font:600 18px Fredoka;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-ev-list{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px}
+.chat-ev-item{background:var(--soft);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:12px;border:1.5px solid var(--border);transition:border-color .15s;width:100%;text-align:left;font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:rgba(47,123,246,.15)}
+.chat-ev-item:active{opacity:.8}
+.chat-ev-icon{background:var(--blue);color:#fff;border-radius:12px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-ev-item-name{font:600 15px Fredoka;margin-bottom:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-ev-item-sub{font-size:13px;color:var(--muted)}
+.chat-msgs-pane{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 16px 8px;display:flex;flex-direction:column;gap:6px}
+.chat-msg-row{display:flex;flex-direction:column;max-width:100%}
+.chat-msg-row.mine{align-items:flex-end}
+.chat-msg-row.theirs,.chat-msg-row.lead{align-items:flex-start}
+.chat-sender{font:600 11px Fredoka;color:var(--muted);margin-bottom:3px;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.chat-lead-badge{font:600 10px Fredoka;background:var(--blue);color:#fff;padding:1px 6px;border-radius:999px;margin-left:4px}
+.chat-bubble{padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.45;word-break:break-word;max-width:78%}
+.chat-bubble.mine{background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.chat-bubble.theirs{background:var(--soft);color:var(--ink);border-bottom-left-radius:4px}
+.chat-bubble.lead{background:var(--sky);color:var(--ink);border-bottom-left-radius:4px}
+.chat-ts{font-size:11px;color:var(--muted);padding:2px 4px 0}
+.chat-input-bar{flex-shrink:0;padding:10px 14px;border-top:1px solid var(--border);background:var(--bg);padding-bottom:calc(10px + var(--safe-b))}
+.chat-input-wrap{display:flex;align-items:center;background:var(--soft);border:1.5px solid var(--border);border-radius:999px;padding:5px 5px 5px 16px;gap:6px;transition:border-color .15s}
+.chat-input-wrap:focus-within{border-color:var(--blue)}
+.chat-txt{flex:1;background:none;border:none;outline:none;font:15px/1.4 Fredoka;color:var(--ink);min-height:24px;padding:4px 0;min-width:0}
+.chat-send{background:var(--blue);color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .15s;touch-action:manipulation}
+.chat-send:active{opacity:.8}
+/* Chat event info card */
+.chat-ev-info{flex-shrink:0;padding:12px 16px 0}
+.chat-ev-info-card{background:var(--soft);border:1.5px solid var(--border);border-radius:16px;padding:11px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.chat-ev-info-top{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
+.chat-ev-info-date{background:var(--blue);color:#fff;font:600 11px Fredoka;padding:2px 10px;border-radius:999px;flex-shrink:0;white-space:nowrap}
+.chat-ev-info-loc{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chat-lead-chip{background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;text-align:left;transition:border-color .15s;min-width:0;touch-action:manipulation}
+.chat-lead-chip:active{opacity:.8}
+.chat-lead-av{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font:600 12px Fredoka;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.chat-lead-av img{width:100%;height:100%;object-fit:cover}
+.chat-lead-name{font:600 14px Fredoka;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chat-lead-label{font-size:11px;color:var(--muted)}
+/* Lead profile sheet */
+.lead-sheet-av{width:88px;height:88px;border-radius:50%;background:var(--blue);color:#fff;font:600 30px Modak;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;overflow:hidden}
+.lead-sheet-av img{width:100%;height:100%;object-fit:cover}
+.lead-sheet-name{font:600 24px Fredoka;text-align:center;margin-bottom:6px}
+.lead-sheet-bio{font-size:15px;color:var(--ink);opacity:.8;line-height:1.5;text-align:center;margin-top:12px}
+/* Wandering clouds — each has a unique looping path */
+@keyframes wander-a{
+  0%  {transform:translate(120px,15px)}
+  16% {transform:translate(360px,-45px)}
+  32% {transform:translate(420px,55px)}
+  50% {transform:translate(210px,85px)}
+  65% {transform:translate(-30px,35px)}
+  80% {transform:translate(85px,-35px)}
+  100%{transform:translate(120px,15px)}
+}
+@keyframes wander-b{
+  0%  {transform:translate(280px,0)}
+  18% {transform:translate(60px,-55px)}
+  38% {transform:translate(-25px,25px)}
+  55% {transform:translate(170px,65px)}
+  74% {transform:translate(410px,25px)}
+  90% {transform:translate(340px,-45px)}
+  100%{transform:translate(280px,0)}
+}
+@keyframes wander-c{
+  0%  {transform:translate(350px,0)}
+  22% {transform:translate(190px,-75px)}
+  42% {transform:translate(20px,-30px)}
+  60% {transform:translate(-25px,55px)}
+  75% {transform:translate(170px,85px)}
+  88% {transform:translate(400px,-35px)}
+  100%{transform:translate(350px,0)}
+}
+@keyframes wander-d{
+  0%  {transform:translate(80px,-10px)}
+  15% {transform:translate(400px,-55px)}
+  30% {transform:translate(445px,35px)}
+  48% {transform:translate(255px,65px)}
+  62% {transform:translate(35px,25px)}
+  76% {transform:translate(-35px,-40px)}
+  90% {transform:translate(55px,-60px)}
+  100%{transform:translate(80px,-10px)}
+}
 </style>
 </head>
 <body>
 <div id="app">
+
+<!-- Drifting cloud layers — all anchored left:0, animated with translateX -->
+<!-- large, near top -->
+<svg class="cloud-layer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="200" height="120" style="position:absolute;top:-16px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-a 95s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".9">
+    <circle cx="41" cy="74" r="41"/><circle cx="97" cy="54" r="55"/><circle cx="153" cy="78" r="37"/>
+    <rect x="10" y="76" width="176" height="40" rx="20"/>
+  </g>
+</svg>
+<!-- small, upper band -->
+<svg class="cloud-layer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="120" height="82" style="position:absolute;top:70px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-b 58s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".6">
+    <circle cx="22" cy="46" r="22"/><circle cx="56" cy="30" r="30"/><circle cx="90" cy="48" r="22"/>
+    <rect x="8" y="48" width="104" height="26" rx="13"/>
+  </g>
+</svg>
+<!-- large, near bottom -->
+<svg class="cloud-layer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="210" height="130" style="position:absolute;bottom:-18px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-c 115s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".75">
+    <circle cx="43" cy="74" r="43"/><circle cx="103" cy="52" r="57"/><circle cx="161" cy="76" r="39"/>
+    <rect x="10" y="76" width="184" height="42" rx="21"/>
+  </g>
+</svg>
+<!-- small, lower band -->
+<svg class="cloud-layer" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="104" height="68" style="position:absolute;bottom:65px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-d 48s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".6">
+    <circle cx="20" cy="38" r="20"/><circle cx="48" cy="24" r="26"/><circle cx="76" cy="40" r="18"/>
+    <rect x="8" y="40" width="86" height="22" rx="11"/>
+  </g>
+</svg>
+
 <header class="hdr">
   <div>
     <div class="hdr-ck">cloud kids</div>
     <div class="hdr-sub">community</div>
   </div>
-  <button class="hdr-badge" onclick="switchTab('merch')">Shop now</button>
+  <div style="display:flex;align-items:center;gap:6px">
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()"></button>
+    <button class="chat-icon-btn" id="chat-icon-btn" onclick="openChatPanel()" aria-label="Messages">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    </button>
+  </div>
 </header>
 <div class="tabs">
 
@@ -128,13 +292,33 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     <button class="ev-stab on" id="stab-upcoming" onclick="switchEvTab('upcoming')">Upcoming</button>
     <button class="ev-stab" id="stab-mine" onclick="switchEvTab('mine')">My Events</button>
   </div>
+  <p id="events-hint" style="font-size:13px;color:var(--muted);margin-bottom:14px">Tap an event to select it. Check multiple to apply to more than one at once.</p>
   <div id="events-list"><div style="text-align:center;padding:32px;color:var(--muted)">Loading events...</div></div>
   <div id="my-events-list" style="display:none"></div>
 </section>
 
 <section class="tab" id="tab-photos">
   <div class="sect-head"><h2>Photos</h2><p>Moments from the community.</p></div>
-  <div class="photo-grid" id="photo-grid"></div>
+  <div class="photo-subtabs">
+    <button class="photo-subtab active" id="ptab-feed" onclick="switchPhotoTab('feed')">Feed</button>
+    <button class="photo-subtab" id="ptab-events" onclick="switchPhotoTab('events')">Events</button>
+  </div>
+  <div id="photo-feed-view">
+    <div class="photo-grid" id="photo-grid"></div>
+  </div>
+  <div id="photo-events-view" style="display:none">
+    <div id="photo-ev-cards"></div>
+    <div id="photo-ev-detail" style="display:none">
+      <div class="photo-ev-detail-hdr">
+        <button class="photo-ev-back" onclick="closeEventPhotos()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Events
+        </button>
+        <div id="photo-ev-detail-name"></div>
+      </div>
+      <div class="photo-grid" id="photo-ev-detail-grid" style="padding-top:12px"></div>
+    </div>
+  </div>
 </section>
 
 <section class="tab" id="tab-account">
@@ -162,6 +346,9 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
   <button class="save-btn" onclick="saveProfile()">Save profile</button>
 </section>
 
+</div>
+<div class="apply-bar" id="apply-bar">
+  <button class="apply-bar-btn" id="apply-bar-btn" onclick="openApplyModal()">Apply to <span id="apply-count">0</span> <span id="apply-label">events</span></button>
 </div>
 <nav class="nav">
   <button class="nb on" id="nav-merch" onclick="switchTab('merch')">
@@ -213,13 +400,75 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 
 <div id="toast"></div>
 
+<!-- Chat Panel -->
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-ph">
+    <button class="chat-back" id="chat-back-btn" onclick="chatBack()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="chat-ph-title" id="chat-ph-title">Messages</div>
+  </div>
+  <div class="chat-ev-list" id="chat-ev-list"></div>
+  <div id="chat-msgs-view" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+    <div class="chat-ev-info" id="chat-event-info" style="display:none">
+      <div class="chat-ev-info-card">
+        <div class="chat-ev-info-top">
+          <span class="chat-ev-info-date" id="ci-date"></span>
+          <span class="chat-ev-info-loc" id="ci-loc"></span>
+        </div>
+        <button class="chat-lead-chip" id="ci-lead" onclick="openLeadProfile()" style="display:none">
+          <div class="chat-lead-av" id="ci-lead-av"></div>
+          <div style="flex:1">
+            <div class="chat-lead-name" id="ci-lead-name"></div>
+            <div class="chat-lead-label">Team Lead</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="chat-msgs-pane" id="chat-msgs-pane"></div>
+    <div class="chat-input-bar">
+      <div class="chat-input-wrap">
+        <input class="chat-txt" id="chat-txt" placeholder="Message..." maxlength="500" onkeydown="if(event.key==='Enter'&&!event.shiftKey){sendChatMsg();event.preventDefault()}">
+        <button class="chat-send" onclick="sendChatMsg()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="photo-lightbox" style="display:none" onclick="lbBgTap(event)">
+  <button id="photo-lb-close" onclick="closePhoto()">×</button>
+  <img id="photo-lb-img" src="" alt="">
+  <div id="photo-lb-bar" onclick="event.stopPropagation()">
+    <div id="photo-lb-caption"></div>
+    <div style="display:flex;gap:8px">
+      <button class="lb-action" onclick="sharePhoto()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share
+      </button>
+      <button class="lb-action" onclick="downloadPhoto()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="lead-sheet-ov" style="display:none" onclick="closeLeadSheet()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:80dvh">
+    <div id="lead-sheet-content"></div>
+    <button class="modal-cancel" style="margin-top:16px;width:100%" onclick="closeLeadSheet()">Close</button>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://mtzdxmlzjmitghwoarxj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NOHl8QLMRb0ksMoQv3TdkA_SGOES5bT';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let currentEventId = null;
-let currentEventName = null;
+let selectedEvents = new Set();
 let evtsMap = {};
 
 function switchTab(tab){
@@ -302,6 +551,7 @@ function switchEvTab(tab){
   document.getElementById('stab-'+tab).classList.add('on');
   document.getElementById('events-list').style.display = tab==='upcoming' ? '' : 'none';
   document.getElementById('my-events-list').style.display = tab==='mine' ? '' : 'none';
+  document.getElementById('events-hint').style.display = tab==='upcoming' ? '' : 'none';
   if(tab==='mine') loadMyEvents();
 }
 
@@ -341,7 +591,42 @@ async function loadMyEvents(){
 async function loadEvents(){
   const { data, error } = await sb.from('events').select('*').eq('active',true).order('day');
   if(error || !data){ document.getElementById('events-list').innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">Could not load events.</div>'; return; }
+
+  // Sync real application statuses from Supabase for this user
+  const p = JSON.parse(localStorage.getItem('ck_profile')||'{}');
+  if(p.email) {
+    const { data: apps } = await sb.from('applications').select('event_id,status').eq('email', p.email);
+    if(apps && apps.length) {
+      const applied = getApplied();
+      apps.forEach(a => { applied[a.event_id] = a.status; });
+      localStorage.setItem('ck_applied', JSON.stringify(applied));
+    }
+  }
+
   renderEvents(data);
+  checkChatAccess();
+}
+
+function updateApplyBar(){
+  const n = selectedEvents.size;
+  document.getElementById('apply-count').textContent = n;
+  document.getElementById('apply-label').textContent = n === 1 ? 'event' : 'events';
+  document.getElementById('apply-bar').classList.toggle('show', n > 0);
+}
+
+function toggleSelect(id){
+  if(selectedEvents.has(id)) selectedEvents.delete(id);
+  else selectedEvents.add(id);
+  updateApplyBar();
+  // Re-render just the check state without full reload
+  document.querySelectorAll('.ev-card.selectable').forEach(card=>{
+    const sel = selectedEvents.has(card.dataset.id);
+    card.classList.toggle('selected', sel);
+    const chk = card.querySelector('.ev-check');
+    if(chk) chk.innerHTML = sel
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      : '';
+  });
 }
 
 function renderEvents(evts){
@@ -351,32 +636,52 @@ function renderEvents(evts){
   if(!evts.length){ document.getElementById('events-list').innerHTML='<div style="text-align:center;padding:32px;color:var(--muted)">No upcoming events yet.</div>'; return; }
   document.getElementById('events-list').innerHTML=evts.map(e=>{
     const st=applied[e.id];
-    let btnHtml='';
-    if(st==='approved') btnHtml=`<button class="apply-btn applied" disabled>✓ Approved</button>`;
-    else if(st==='denied') btnHtml=`<button class="apply-btn denied" disabled>Not selected</button>`;
-    else if(st==='pending') btnHtml=`<button class="apply-btn applied" disabled>Applied ✓</button>`;
-    else btnHtml=`<button class="apply-btn" data-id="${e.id}">Apply</button>`;
-    return `<div class="ev-card">
-  <div class="ev-top">
-    <span class="ev-date-chip">${e.month} ${e.day}</span>
-    <span class="ev-loc-text">📍 ${e.location}</span>
+    let statusHtml='';
+    let cardExtra='';
+    if(st==='approved') statusHtml=`<button class="ev-status-pill approved" onclick="toggleStatusNote(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Approved</button>`;
+    else if(st==='denied') statusHtml=`<button class="ev-status-pill denied" onclick="toggleStatusNote(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Not selected</button>`;
+    else if(st==='pending') statusHtml=`<button class="ev-status-pill pending" onclick="toggleStatusNote(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>Pending</button>`;
+    else {
+      const sel = selectedEvents.has(e.id);
+      cardExtra=` selectable${sel?' selected':''}`;
+      statusHtml=`<div class="ev-check">${sel?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>`;
+    }
+    const noteText = st==='approved' ? "You're in! Travel & accommodations are covered. We'll reach out with details soon."
+      : st==='pending' ? "Your application is under review. We'll notify you once a decision has been made."
+      : st==='denied' ? "You weren't selected for this one. Keep an eye out for future events!"
+      : '';
+    const noteHtml = noteText ? `<div class="ev-status-note ${st}">${noteText}</div>` : '';
+    return `<div class="ev-card${cardExtra}" data-id="${e.id}">
+  <div class="ev-top" style="justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <span class="ev-date-chip">${e.month} ${e.day}</span>
+      <span class="ev-loc-text">📍 ${e.location}</span>
+    </div>
+    ${statusHtml}
   </div>
-  <h3>${e.name}</h3>
+  ${noteHtml}
+  <h3 style="margin-top:10px">${e.name}</h3>
   <p class="ev-desc">${e.description}</p>
-  ${btnHtml}
 </div>`;
   }).join('');
-  document.querySelectorAll('.apply-btn[data-id]').forEach(btn=>{
-    btn.addEventListener('click',()=>openModal(btn.dataset.id));
+  document.querySelectorAll('.ev-card.selectable').forEach(card=>{
+    card.addEventListener('click',()=>toggleSelect(card.dataset.id));
   });
 }
 
+function toggleStatusNote(btn) {
+  const note = btn.closest('.ev-card').querySelector('.ev-status-note');
+  if (note) note.classList.toggle('show');
+}
+
 // Modal
-function openModal(eventId){
-  const e=evtsMap[eventId];
+function openApplyModal(){
+  const n = selectedEvents.size;
+  if(!n) return;
   const p=JSON.parse(localStorage.getItem('ck_profile')||'{}');
-  currentEventId=eventId; currentEventName=e?e.name:'';
-  document.getElementById('modal-title').textContent='Apply: '+(e?e.name:'');
+  document.getElementById('modal-title').textContent = n===1
+    ? `Apply: ${evtsMap[[...selectedEvents][0]]?.name||'Event'}`
+    : `Apply to ${n} events`;
   document.getElementById('m-first').value=p.first||'';
   document.getElementById('m-last').value=p.last||'';
   document.getElementById('m-email').value=p.email||'';
@@ -405,15 +710,23 @@ async function submitApplication(){
   if(!first||!last||!email||!phone||!zip){ toast('Please fill in all required fields.'); return; }
   const btn=document.getElementById('modal-submit');
   btn.disabled=true; btn.textContent='Submitting...';
-  const {error}=await sb.from('applications').insert({event_id:currentEventId,event_name:currentEventName,first_name:first,last_name:last,email,phone,zip,note,status:'pending'});
+  const rows = [...selectedEvents].map(id=>({
+    event_id:id, event_name:evtsMap[id]?.name||'',
+    first_name:first, last_name:last, email, phone, zip, note, status:'pending'
+  }));
+  const {error}=await sb.from('applications').insert(rows);
   if(error){ btn.disabled=false; btn.textContent='Submit Application'; toast('Something went wrong. Try again.'); return; }
-  const applied=getApplied(); applied[currentEventId]='pending';
+  const applied=getApplied();
+  selectedEvents.forEach(id=>{ applied[id]='pending'; });
   localStorage.setItem('ck_applied',JSON.stringify(applied));
   localStorage.setItem('ck_profile',JSON.stringify({first,last,email,phone,zip}));
+  selectedEvents.clear();
   closeModalDirect();
+  updateApplyBar();
   loadEvents();
   updateStats();
-  toast("Application submitted! We'll be in touch. 🎉");
+  const n=rows.length;
+  toast(`Applied to ${n} event${n>1?'s':''}! We'll be in touch. 🎉`);
 }
 
 // Hoodies
@@ -445,31 +758,409 @@ document.getElementById('merch-grid').innerHTML=hoodies.map(it=>`
 </article>`).join('');
 
 // Photos
-const photos=[
-  {col:'#BFE3FF',acc:'#2F7BF6',h:160,lbl:'Pop-Up Shop · Dec 2026'},
-  {col:'#FDE8FF',acc:'#C084FC',h:120,lbl:'Cotton Candy Drop'},
-  {col:'#1B1F3B',acc:'#C9C3FF',h:150,lbl:'Night Shoot'},
-  {col:'#FFF4D8',acc:'#FF7A1A',h:110,lbl:'Community Day'},
-  {col:'#E0F2F1',acc:'#26A69A',h:140,lbl:'Hospital Visit · Feb'},
-  {col:'#FFE0E6',acc:'#FF4081',h:120,lbl:'Spring Meetup'},
-  {col:'#E8EAF6',acc:'#5C6BC0',h:130,lbl:'Launch Party'},
-  {col:'#FFF8E1',acc:'#FFA000',h:110,lbl:'Community Day 2'},
-];
-document.getElementById('photo-grid').innerHTML=photos.map(p=>`
-<div class="photo-tile">
-<svg viewBox="0 0 160 ${p.h}" xmlns="http://www.w3.org/2000/svg">
-<rect width="160" height="${p.h}" fill="${p.col}"/>
-<g fill="${p.acc}" opacity=".25"><circle cx="30" cy="${p.h*.3}" r="22"/><circle cx="52" cy="${p.h*.22}" r="30"/><circle cx="76" cy="${p.h*.3}" r="20"/><rect x="22" y="${p.h*.3}" width="62" height="20" rx="10"/></g>
-<text x="80" y="${p.h*.52}" font-family="Modak" font-size="34" fill="${p.acc}" text-anchor="middle" dominant-baseline="middle" opacity=".35">ck</text>
-</svg>
-<div class="photo-cap">${p.lbl}</div>
-</div>`).join('');
+let allPhotos = [];
+let photosLoaded = false;
+let currentPhotoTab = 'feed';
+
+async function loadPhotos() {
+  if (photosLoaded) return;
+  const {data} = await sb.from('photos').select('*').order('created_at', {ascending: false});
+  allPhotos = data || [];
+  photosLoaded = true;
+  renderPhotoFeed();
+}
+
+function switchPhotoTab(tab) {
+  currentPhotoTab = tab;
+  document.getElementById('ptab-feed').classList.toggle('active', tab === 'feed');
+  document.getElementById('ptab-events').classList.toggle('active', tab === 'events');
+  document.getElementById('photo-feed-view').style.display = tab === 'feed' ? '' : 'none';
+  document.getElementById('photo-events-view').style.display = tab === 'events' ? '' : 'none';
+  if (tab === 'feed') renderPhotoFeed();
+  else renderPhotoEvents();
+}
+
+let lbPhotos = [];
+let lbIndex = 0;
+
+function photoTileHtml(p, idx) {
+  return `<div class="photo-tile" onclick="openPhoto(${idx})" style="cursor:pointer">
+  <img src="${escH(p.url)}" alt="${escH(p.caption||'')}" loading="lazy">
+  ${p.caption ? `<div class="photo-cap">${escH(p.caption)}</div>` : ''}
+</div>`;
+}
+
+function renderPhotoFeed() {
+  const el = document.getElementById('photo-grid');
+  if (!allPhotos.length) {
+    el.innerHTML = '<div class="photo-empty">No photos yet. Check back soon!</div>';
+    return;
+  }
+  lbPhotos = allPhotos;
+  el.innerHTML = allPhotos.map((p, i) => photoTileHtml(p, i)).join('');
+}
+
+function renderPhotoEvents() {
+  document.getElementById('photo-ev-detail').style.display = 'none';
+  document.getElementById('photo-ev-cards').style.display = '';
+  const el = document.getElementById('photo-ev-cards');
+  if (!allPhotos.length) {
+    el.innerHTML = '<div class="photo-empty">No photos yet.</div>';
+    return;
+  }
+  // Group by event
+  const groups = {};
+  allPhotos.forEach(p => {
+    const key = p.event_name || '__other__';
+    (groups[key] = groups[key] || []).push(p);
+  });
+  const entries = Object.entries(groups);
+  el.innerHTML = entries.map(([name, photos], i) => {
+    const cover = photos[0];
+    const ev = Object.values(evtsMap).find(e => e.name === name);
+    const dateStr = ev ? `${ev.month} ${ev.day}` : '';
+    const displayName = name === '__other__' ? 'Other' : name;
+    const coverImg = cover
+      ? `<img class="photo-ev-cover" src="${escH(cover.url)}" alt="${escH(displayName)}" loading="lazy">`
+      : `<div class="photo-ev-cover-placeholder"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
+    return `<button class="photo-ev-card" data-evkey="${i}">
+      ${coverImg}
+      <div class="photo-ev-card-body">
+        <div class="photo-ev-card-name">${escH(displayName)}</div>
+        <div class="photo-ev-card-meta">${dateStr ? dateStr + ' · ' : ''}${photos.length} photo${photos.length !== 1 ? 's' : ''}</div>
+      </div>
+    </button>`;
+  }).join('');
+  el.querySelectorAll('.photo-ev-card').forEach(btn => {
+    const [name] = entries[+btn.dataset.evkey];
+    btn.addEventListener('click', () => openEventPhotos(name));
+    btn.addEventListener('touchend', e => { e.preventDefault(); openEventPhotos(name); });
+  });
+}
+
+function openEventPhotos(eventName) {
+  const photos = allPhotos.filter(p => (p.event_name || '__other__') === eventName);
+  lbPhotos = photos;
+  document.getElementById('photo-ev-cards').style.display = 'none';
+  const detail = document.getElementById('photo-ev-detail');
+  document.getElementById('photo-ev-detail-name').textContent = eventName === '__other__' ? 'Other' : eventName;
+  document.getElementById('photo-ev-detail-grid').innerHTML = photos.map((p, i) => photoTileHtml(p, i)).join('');
+  detail.style.display = '';
+}
+
+function closeEventPhotos() {
+  document.getElementById('photo-ev-detail').style.display = 'none';
+  document.getElementById('photo-ev-cards').style.display = '';
+}
+
+loadPhotos();
+
+function openPhoto(idx) {
+  lbIndex = idx;
+  const p = lbPhotos[idx];
+  const lb = document.getElementById('photo-lightbox');
+  document.getElementById('photo-lb-img').src = p.url;
+  document.getElementById('photo-lb-caption').textContent = p.caption || '';
+  lb.style.display = 'flex';
+  requestAnimationFrame(() => lb.classList.add('open'));
+}
+
+function closePhoto() {
+  const lb = document.getElementById('photo-lightbox');
+  lb.classList.remove('open');
+  lb.addEventListener('transitionend', () => { lb.style.display = 'none'; }, {once: true});
+}
+
+function lbBgTap(e) {
+  if (e.target === document.getElementById('photo-lightbox') || e.target === document.getElementById('photo-lb-img')) closePhoto();
+}
+
+async function sharePhoto() {
+  const p = lbPhotos[lbIndex];
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: p.caption || 'Cloud Kids photo', url: p.url });
+    } catch(e) {}
+  } else {
+    await navigator.clipboard.writeText(p.url);
+    toast('Link copied!');
+  }
+}
+
+async function downloadPhoto() {
+  const p = lbPhotos[lbIndex];
+  const filename = (p.caption || 'cloud-kids-photo').replace(/\s+/g, '-').toLowerCase() + '.jpg';
+  try {
+    const res = await fetch(p.url);
+    const blob = await res.blob();
+    const file = new File([blob], filename, { type: blob.type || 'image/jpeg' });
+    // iOS: use share sheet so user can "Save Image" to camera roll
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: p.caption || 'Cloud Kids Photo' });
+      return;
+    }
+    // Desktop: trigger download
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch {
+    window.open(p.url, '_blank');
+  }
+}
 
 function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
   clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2500);
 }
+
+// ── Chat ──
+let chatEventId = null;
+let chatChannel = null;
+let chatApprovedEvents = [];
+let chatCurrentLead = null;
+const renderedMsgIds = new Set();
+
+async function checkChatAccess() {
+  const p = JSON.parse(localStorage.getItem('ck_profile')||'{}');
+  if (!p.email) return;
+  const {data} = await sb.from('applications')
+    .select('event_id,event_name,status')
+    .eq('email', p.email)
+    .eq('status', 'approved');
+  chatApprovedEvents = data || [];
+  document.getElementById('chat-icon-btn').classList.toggle('show', chatApprovedEvents.length > 0);
+}
+
+function openChatPanel() {
+  document.getElementById('chat-panel').classList.add('open');
+  chatShowEventList();
+}
+
+function closeChatPanel() {
+  const panel = document.getElementById('chat-panel');
+  panel.classList.remove('open');
+  panel.style.height = '';
+  panel.style.top = '';
+  if (chatChannel) { chatChannel.unsubscribe(); chatChannel = null; }
+  chatEventId = null;
+}
+
+// Keep chat panel sized to visible area when keyboard opens
+(function() {
+  if (!window.visualViewport) return;
+  function fitPanel() {
+    const panel = document.getElementById('chat-panel');
+    if (!panel.classList.contains('open')) return;
+    const vv = window.visualViewport;
+    panel.style.top = '0';
+    panel.style.height = (vv.offsetTop + vv.height) + 'px';
+  }
+  window.visualViewport.addEventListener('resize', () => { fitPanel(); scrollChatBottom(); });
+  window.visualViewport.addEventListener('scroll', fitPanel);
+})();
+
+function chatBack() {
+  if (chatEventId) {
+    if (chatChannel) { chatChannel.unsubscribe(); chatChannel = null; }
+    chatEventId = null;
+    chatShowEventList();
+  } else {
+    closeChatPanel();
+  }
+}
+
+function chatShowEventList() {
+  chatEventId = null;
+  chatCurrentLead = null;
+  renderedMsgIds.clear();
+  document.getElementById('chat-ph-title').textContent = 'Messages';
+  document.getElementById('chat-ev-list').style.display = '';
+  document.getElementById('chat-event-info').style.display = 'none';
+  const mv = document.getElementById('chat-msgs-view');
+  mv.style.display = 'none';
+
+  const el = document.getElementById('chat-ev-list');
+  if (!chatApprovedEvents.length) {
+    el.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--muted);font-size:15px">No approved events yet.</div>';
+    return;
+  }
+  el.innerHTML = chatApprovedEvents.map((a, i) => `
+<button class="chat-ev-item" data-cidx="${i}">
+  <div class="chat-ev-icon">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+  </div>
+  <div style="flex:1">
+    <div class="chat-ev-item-name">${a.event_name||'Event'}</div>
+    <div class="chat-ev-item-sub">Group chat</div>
+  </div>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+</button>`).join('');
+  el.querySelectorAll('.chat-ev-item').forEach(btn => {
+    const a = chatApprovedEvents[+btn.dataset.cidx];
+    btn.addEventListener('click', () => openEventChat(a.event_id, a.event_name || 'Event'));
+    btn.addEventListener('touchend', (e) => { e.preventDefault(); openEventChat(a.event_id, a.event_name || 'Event'); });
+  });
+}
+
+async function openEventChat(eventId, eventName) {
+  chatEventId = eventId;
+  chatCurrentLead = null;
+  document.getElementById('chat-ph-title').textContent = eventName;
+  document.getElementById('chat-ev-list').style.display = 'none';
+  const mv = document.getElementById('chat-msgs-view');
+  mv.style.cssText = 'display:flex;flex:1;flex-direction:column;overflow:hidden';
+  document.getElementById('chat-msgs-pane').innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted);font-size:14px">Loading...</div>';
+
+  const [evRes, msgsRes] = await Promise.all([
+    sb.from('events').select('*').eq('id', eventId).single(),
+    sb.from('messages').select('*').eq('event_id', eventId).order('created_at')
+  ]);
+
+  // Populate event info card
+  const ev = evRes.data;
+  const infoEl = document.getElementById('chat-event-info');
+  if (ev) {
+    const dateStr = [ev.month, ev.day].filter(Boolean).join(' ');
+    document.getElementById('ci-date').textContent = dateStr;
+    document.getElementById('ci-loc').textContent = ev.location ? `📍 ${ev.location}` : '';
+    const leadChip = document.getElementById('ci-lead');
+    if (ev.team_lead_id) {
+      const {data: lead} = await sb.from('team_leads').select('*').eq('id', ev.team_lead_id).single();
+      chatCurrentLead = lead;
+      if (lead) {
+        const initials = ((lead.first_name||'')[0]+(lead.last_name||'')[0]).toUpperCase();
+        const avEl = document.getElementById('ci-lead-av');
+        avEl.innerHTML = lead.photo_url ? `<img src="${escH(lead.photo_url)}" alt="">` : escH(initials);
+        document.getElementById('ci-lead-name').textContent = `${lead.first_name} ${lead.last_name}`;
+        leadChip.style.display = 'flex';
+      } else {
+        leadChip.style.display = 'none';
+      }
+    } else {
+      leadChip.style.display = 'none';
+    }
+    infoEl.style.display = '';
+  } else {
+    infoEl.style.display = 'none';
+  }
+
+  renderChatMsgs(msgsRes.data || []);
+  scrollChatBottom();
+
+  if (chatChannel) chatChannel.unsubscribe();
+  chatChannel = sb.channel('chat-'+eventId)
+    .on('postgres_changes', {event:'INSERT',schema:'public',table:'messages',filter:`event_id=eq.${eventId}`}, payload => {
+      const pane = document.getElementById('chat-msgs-pane');
+      appendChatMsg(payload.new, pane);
+      scrollChatBottom();
+    })
+    .subscribe();
+}
+
+function renderChatMsgs(msgs) {
+  const pane = document.getElementById('chat-msgs-pane');
+  if (!msgs.length) {
+    pane.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted);font-size:14px">No messages yet. Say hello!</div>';
+    return;
+  }
+  pane.innerHTML = '';
+  msgs.forEach(m => appendChatMsg(m, pane));
+}
+
+function appendChatMsg(m, pane) {
+  if (m.id) {
+    if (renderedMsgIds.has(m.id)) return;
+    renderedMsgIds.add(m.id);
+  }
+  const p = JSON.parse(localStorage.getItem('ck_profile')||'{}');
+  const myName = ((p.first||'')+' '+(p.last||'')).trim();
+  const isMine = !m.is_lead && m.sender_name === myName;
+  const cls = isMine ? 'mine' : (m.is_lead ? 'lead' : 'theirs');
+  const timeStr = new Date(m.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'chat-msg-row '+cls;
+  const displayName = (m.is_lead && chatCurrentLead)
+    ? `${chatCurrentLead.first_name} ${chatCurrentLead.last_name}`
+    : m.sender_name;
+  div.innerHTML = (!isMine
+    ? `<div class="chat-sender">${escH(displayName)}${m.is_lead ? '<span class="chat-lead-badge">team lead</span>' : ''}</div>`
+    : '')
+    + `<div class="chat-bubble ${cls}">${escH(m.content)}</div>`
+    + (isMine ? `<div class="chat-ts">${timeStr}</div>` : '');
+  // Remove "no messages" placeholder if present
+  if (pane.firstChild && pane.firstChild.style && pane.firstChild.style.textAlign === 'center') {
+    pane.innerHTML = '';
+  }
+  pane.appendChild(div);
+}
+
+function scrollChatBottom() {
+  const pane = document.getElementById('chat-msgs-pane');
+  if (pane) pane.scrollTop = pane.scrollHeight;
+}
+
+function openLeadProfile() {
+  if (!chatCurrentLead) return;
+  const l = chatCurrentLead;
+  const initials = ((l.first_name||'')[0]+(l.last_name||'')[0]).toUpperCase();
+  document.getElementById('lead-sheet-content').innerHTML = `
+    <div class="lead-sheet-av">${l.photo_url ? `<img src="${escH(l.photo_url)}" alt="">` : escH(initials)}</div>
+    <div class="lead-sheet-name">${escH(l.first_name)} ${escH(l.last_name)}</div>
+    <div style="display:flex;justify-content:center;margin-bottom:16px"><span style="background:var(--blue);color:#fff;font:600 12px Fredoka;padding:3px 14px;border-radius:999px">Team Lead</span></div>
+    ${l.bio ? `<div class="lead-sheet-bio">${escH(l.bio)}</div>` : ''}
+  `;
+  const ov = document.getElementById('lead-sheet-ov');
+  ov.style.display = 'flex';
+  requestAnimationFrame(() => ov.classList.add('open'));
+}
+
+function closeLeadSheet() {
+  const ov = document.getElementById('lead-sheet-ov');
+  ov.classList.remove('open');
+  ov.addEventListener('transitionend', () => { ov.style.display = 'none'; }, { once: true });
+}
+
+async function sendChatMsg() {
+  const input = document.getElementById('chat-txt');
+  const content = input.value.trim();
+  if (!content || !chatEventId) return;
+  const p = JSON.parse(localStorage.getItem('ck_profile')||'{}');
+  const name = ((p.first||'')+' '+(p.last||'')).trim() || 'Community Member';
+  input.value = '';
+  const ev = evtsMap[chatEventId];
+  const {data, error} = await sb.from('messages').insert({
+    event_id: chatEventId,
+    event_name: ev?.name || '',
+    sender_name: name,
+    is_lead: false,
+    content
+  }).select().single();
+  if (data) {
+    const pane = document.getElementById('chat-msgs-pane');
+    appendChatMsg(data, pane);
+    scrollChatBottom();
+  }
+}
+
+function escH(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Theme toggle ──
+(function(){
+  var root=document.documentElement;
+  var saved=localStorage.getItem('ck-theme');
+  if(saved) root.setAttribute('data-theme',saved);
+  var SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  var MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  function dark(){var t=root.getAttribute('data-theme');return t?t==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches;}
+  function sync(){var b=document.getElementById('theme-btn');if(!b)return;b.innerHTML=dark()?SUN:MOON;b.title=dark()?'Switch to light mode':'Switch to dark mode';}
+  window.toggleTheme=function(){var n=dark()?'light':'dark';root.setAttribute('data-theme',n);localStorage.setItem('ck-theme',n);sync();};
+  sync();
+})();
 
 loadProfile();
 loadEvents();
