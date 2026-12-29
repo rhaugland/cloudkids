@@ -139,6 +139,7 @@ nav a:hover,nav a:focus-visible{background:var(--cloud)}
 .badge.soon{background:#C4B5FD;color:#2E1065}
 .stock{font-size:13px;opacity:.65;margin-top:2px}
 .btn-soon{background:transparent;color:var(--deep);font:600 18px Fredoka;padding:14px 28px;border-radius:999px;border:2px solid var(--deep);opacity:.5;cursor:default;display:inline-block}
+.grid-group{margin-bottom:48px}.grid-group:last-child{margin-bottom:0}.grid-label{font:600 clamp(24px,3.5vw,34px)/1.1 Fredoka;color:var(--ink);margin:0 0 4px}.grid-sub{font-size:clamp(14px,1.8vw,17px);color:var(--deep);opacity:.7;margin:0 0 20px;font-weight:400}
 footer{background:var(--sky);padding:36px 0;text-align:center;color:var(--deep);font-weight:600}
 </style>
 <section class="shop" id="shop">
@@ -146,7 +147,16 @@ footer{background:var(--sky);padding:36px 0;text-align:center;color:var(--deep);
 <h2>The hoodies</h2>
 <p style="text-align:left;margin:8px 0 4px;font-size:clamp(16px,2vw,20px);color:var(--deep);font-weight:700;">More than half goes to the moment.</p>
 <p style="text-align:left;font-size:clamp(14px,1.8vw,17px);color:var(--deep);font-weight:400;opacity:.75;margin:0 0 28px;line-height:1.5">51% of our profits go to surprise moments of joy for kids in the hospital. No two are the same, because no two kids are.</p>
-<div class="grid" id="grid"></div>
+<div class="grid-group">
+<h3 class="grid-label">The OG's</h3>
+<p class="grid-sub">They will always be here.</p>
+<div class="grid" id="grid-ogs"></div>
+</div>
+<div class="grid-group">
+<h3 class="grid-label">The Limiteds</h3>
+<p class="grid-sub">Like the clouds, once they pass, they are gone.</p>
+<div class="grid" id="grid-limiteds"></div>
+</div>
 </div>
 </section>
 
@@ -229,7 +239,19 @@ ${it.extras}
 </svg>`;
 };
 
-document.getElementById('grid').innerHTML=items.map(it=>`
+document.getElementById('grid-ogs').innerHTML=items.filter(it=>!it.badge).map(it=>`
+<article class="card${it.soon?' coming-soon':''}">
+  ${it.badge?`<span class="badge ${it.soon?'soon':'limited'}">${it.badge}</span>`:''}
+  <div class="svg-wrap">${hoodie(it)}</div>
+  <h3>${it.name}</h3>
+  <p>${it.desc}</p>
+  ${it.stock&&!it.soon?`<p class="stock">${it.stock.toLocaleString()} available</p>`:''}
+  <div class="row">
+    <span class="price">${it.price}</span>
+    ${it.soon?`<span class="btn-soon">Coming Soon</span>`:`<a class="btn" href="#shop">Add to bag</a>`}
+  </div>
+</article>`).join('');
+document.getElementById('grid-limiteds').innerHTML=items.filter(it=>!!it.badge).map(it=>`
 <article class="card${it.soon?' coming-soon':''}">
   ${it.badge?`<span class="badge ${it.soon?'soon':'limited'}">${it.badge}</span>`:''}
   <div class="svg-wrap">${hoodie(it)}</div>
