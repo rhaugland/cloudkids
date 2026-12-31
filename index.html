@@ -147,16 +147,7 @@ footer{background:var(--sky);padding:36px 0;text-align:center;color:var(--deep);
 <h2>The hoodies</h2>
 <p style="text-align:left;margin:8px 0 4px;font-size:clamp(16px,2vw,20px);color:var(--deep);font-weight:700;">More than half goes to the moment.</p>
 <p style="text-align:left;font-size:clamp(14px,1.8vw,17px);color:var(--deep);font-weight:400;opacity:.75;margin:0 0 28px;line-height:1.5">51% of our profits go to surprise moments of joy for kids in the hospital. No two are the same, because no two kids are.</p>
-<div class="grid-group">
-<h3 class="grid-label">The OG's</h3>
-<p class="grid-sub">They will always be here.</p>
 <div class="grid" id="grid-ogs"></div>
-</div>
-<div class="grid-group">
-<h3 class="grid-label">The Limiteds</h3>
-<p class="grid-sub">Like the clouds, once they pass, they are gone.</p>
-<div class="grid" id="grid-limiteds"></div>
-</div>
 </div>
 </section>
 
@@ -190,36 +181,6 @@ const items=[
     price:'$100',badge:null,stock:null,soon:false,
     line1:'cloud',line2:'kids',extras:''
   },
-  {
-    name:'Day hoodie',
-    desc:'Sunshine yellow letters that hop off the chest.',
-    bg:'#FFF4D8',hood:'#FFFFFF',f:'#FFD84D',s:'#FF7A1A',sh:'#C2410C',
-    price:'$100',badge:null,stock:null,soon:false,
-    line1:'cloud',line2:'kids',extras:''
-  },
-  {
-    name:'Night hoodie',
-    desc:'Deep indigo letters, bright outline.',
-    bg:'#1B1F3B',hood:'#252A50',f:'#3B3486',s:'#C9C3FF',sh:'#C9C3FF',
-    price:'$100',badge:null,stock:null,soon:false,
-    line1:'cloud',line2:'kids',extras:''
-  },
-  {
-    name:'Cotton Candy',
-    desc:'Limited to 1,000.',
-    bg:'#FDE8FF',hood:'#F2CAFC',f:'#FF9ECD',s:'#C084FC',sh:'#7C3AED',
-    price:'$150',badge:'Limited Edition',stock:1000,soon:false,
-    line1:'cloud',line2:'kids',
-    extras:''
-  },
-  {
-    name:'Out of This World',
-    desc:'The next limited drop. 1,000 dropping soon.',
-    bg:'#080818',hood:'#12123A',f:'#7C3AED',s:'#A5B4FC',sh:'#A5B4FC',
-    price:'$150',badge:'Coming Soon',stock:1000,soon:true,
-    line1:'cloud',line2:'kids',
-    extras:'<g fill="#FFFFFF"><circle cx="44" cy="34" r="2"/><circle cx="258" cy="52" r="1.5"/><circle cx="182" cy="22" r="2"/><circle cx="78" cy="62" r="1.5"/><circle cx="232" cy="82" r="2.5"/><circle cx="128" cy="44" r="1.5"/><circle cx="272" cy="104" r="2"/><circle cx="22" cy="94" r="1.5"/><circle cx="200" cy="110" r="1.5"/><circle cx="60" cy="110" r="2"/><circle cx="150" cy="30" r="1.5"/></g>'
-  }
 ];
 
 const hoodie=it=>{
@@ -240,18 +201,6 @@ ${it.extras}
 };
 
 document.getElementById('grid-ogs').innerHTML=items.filter(it=>!it.badge).map(it=>`
-<article class="card${it.soon?' coming-soon':''}">
-  ${it.badge?`<span class="badge ${it.soon?'soon':'limited'}">${it.badge}</span>`:''}
-  <div class="svg-wrap">${hoodie(it)}</div>
-  <h3>${it.name}</h3>
-  <p>${it.desc}</p>
-  ${it.stock&&!it.soon?`<p class="stock">${it.stock.toLocaleString()} available</p>`:''}
-  <div class="row">
-    <span class="price">${it.price}</span>
-    ${it.soon?`<span class="btn-soon">Coming Soon</span>`:`<a class="btn" href="#shop">Add to bag</a>`}
-  </div>
-</article>`).join('');
-document.getElementById('grid-limiteds').innerHTML=items.filter(it=>!!it.badge).map(it=>`
 <article class="card${it.soon?' coming-soon':''}">
   ${it.badge?`<span class="badge ${it.soon?'soon':'limited'}">${it.badge}</span>`:''}
   <div class="svg-wrap">${hoodie(it)}</div>
