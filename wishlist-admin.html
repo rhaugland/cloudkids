@@ -34,24 +34,6 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .site-hdr-left{display:flex;flex-direction:column}
 .ck{font-family:Modak,sans-serif;font-size:28px;letter-spacing:2px;color:#14213D;-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill;line-height:1}
 .ck-sub{font:600 10px Fredoka;letter-spacing:4px;text-transform:uppercase;color:var(--deep);opacity:.65;padding-left:1px}
-.signout-btn{background:none;border:1.5px solid var(--border);border-radius:999px;padding:8px 18px;font:600 13px Fredoka;color:var(--muted);cursor:pointer;transition:all .15s}
-.signout-btn:hover{border-color:var(--red);color:var(--red)}
-
-/* ── Auth ── */
-#auth-wrap{min-height:calc(100vh - 72px);display:flex;align-items:center;justify-content:center;padding:32px 20px}
-.auth-card{background:var(--cloud);border:1.5px solid var(--border);border-radius:24px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 8px 40px rgba(47,123,246,.1)}
-.auth-card h2{font:600 24px Fredoka;margin-bottom:4px}
-.auth-card p{font-size:14px;color:var(--muted);margin-bottom:24px}
-.fg{margin-bottom:14px}
-.fg label{display:block;font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;margin-bottom:5px}
-.fg input{width:100%;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font:16px Fredoka;color:var(--ink);outline:none;transition:border-color .15s}
-.fg input:focus{border-color:var(--blue)}
-.primary-btn{width:100%;background:var(--blue);color:#fff;font:600 17px Fredoka;padding:14px;border-radius:999px;border:none;cursor:pointer;box-shadow:0 4px 0 #1A4AA6;transition:opacity .15s}
-.primary-btn:hover{opacity:.9}
-.primary-btn:disabled{opacity:.5;cursor:default;box-shadow:none}
-.auth-error{font-size:13px;color:var(--red);text-align:center;margin-top:12px;min-height:18px}
-.access-note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
-
 /* ── Dashboard ── */
 #dashboard{display:none}
 .dash-hdr{padding:32px 0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -136,27 +118,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     <div class="ck">cloud kids</div>
     <div class="ck-sub">wishlist admin</div>
   </div>
-  <button class="signout-btn" id="signout-btn" onclick="signOut()" style="display:none">Sign Out</button>
 </header>
-
-<!-- ── Auth ── -->
-<div id="auth-wrap">
-  <div class="auth-card">
-    <h2>Admin Sign In</h2>
-    <p>For CloudKids team members only.</p>
-    <div class="fg">
-      <label>Email</label>
-      <input id="a-email" type="email" placeholder="you@cloudkids.com" inputmode="email" autocomplete="email">
-    </div>
-    <div class="fg">
-      <label>Password</label>
-      <input id="a-password" type="password" placeholder="Password" autocomplete="current-password">
-    </div>
-    <button class="primary-btn" id="a-btn" onclick="adminSignIn()">Sign In</button>
-    <div class="auth-error" id="a-error"></div>
-    <p class="access-note">Need access? Contact your CloudKids admin to get an account set up.</p>
-  </div>
-</div>
 
 <!-- ── Dashboard ── -->
 <div id="dashboard">
@@ -244,7 +206,6 @@ const SUPABASE_URL = 'https://mtzdxmlzjmitghwoarxj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_NOHl8QLMRb0ksMoQv3TdkA_SGOES5bT';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let currentAdmin = null;
 let allItems = [];
 let statusFilter = 'all';
 let openItemId = null;
@@ -261,64 +222,9 @@ function toast(msg){
 
 function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-// ── Auth ───────────────────────────────────────────────────────────────
-async function init(){
-  const { data: { session } } = await sb.auth.getSession();
-  if(session?.user){
-    const isAdmin = await checkAdminAccess(session.user.email);
-    if(isAdmin){ currentAdmin = session.user; showDashboard(); }
-    else { await sb.auth.signOut(); showAuth('You do not have admin access.'); }
-  } else {
-    showAuth();
-  }
-}
-
-async function checkAdminAccess(email){
-  const { data } = await sb.from('admins').select('email').eq('email', email).single();
-  return !!data;
-}
-
-function showAuth(errMsg = ''){
-  document.getElementById('auth-wrap').style.display = 'flex';
-  document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('signout-btn').style.display = 'none';
-  if(errMsg) document.getElementById('a-error').textContent = errMsg;
-}
-
-async function adminSignIn(){
-  const email = document.getElementById('a-email').value.trim().toLowerCase();
-  const password = document.getElementById('a-password').value;
-  const errEl = document.getElementById('a-error');
-  errEl.textContent = '';
-  if(!email || !password){ errEl.textContent = 'Please fill in all fields.'; return; }
-  const btn = document.getElementById('a-btn');
-  btn.disabled = true; btn.textContent = 'Signing in…';
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if(error){ btn.disabled = false; btn.textContent = 'Sign In'; errEl.textContent = 'Incorrect email or password.'; return; }
-  const isAdmin = await checkAdminAccess(data.user.email);
-  if(!isAdmin){
-    await sb.auth.signOut();
-    btn.disabled = false; btn.textContent = 'Sign In';
-    errEl.textContent = 'You do not have admin access.';
-    return;
-  }
-  currentAdmin = data.user;
-  btn.disabled = false; btn.textContent = 'Sign In';
-  showDashboard();
-}
-
-async function signOut(){
-  await sb.auth.signOut();
-  currentAdmin = null; allItems = [];
-  document.getElementById('a-email').value = '';
-  document.getElementById('a-password').value = '';
-  showAuth();
-}
-
-function showDashboard(){
-  document.getElementById('auth-wrap').style.display = 'none';
+// ── Boot ───────────────────────────────────────────────────────────────
+function init(){
   document.getElementById('dashboard').style.display = 'block';
-  document.getElementById('signout-btn').style.display = 'block';
   loadItems();
 }
 
@@ -507,7 +413,6 @@ async function toggleFulfilled(itemId){
   openDetail(itemId);
 }
 
-// ── Boot ───────────────────────────────────────────────────────────────
 init();
 </script>
 </body>
