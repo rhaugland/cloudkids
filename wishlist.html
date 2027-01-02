@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cloud Kids · Wishlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root{
+  color-scheme:light dark;
+  --sky:light-dark(#CFE8FF,#121638);
+  --bg:light-dark(#FFFFFF,#0C0F26);
+  --ink:light-dark(#14213D,#EEF0FF);
+  --soft:light-dark(#F2F7FF,#161A3E);
+  --blue:#2F7BF6;
+  --deep:light-dark(#1A4AA6,#9DB8FF);
+  --cloud:light-dark(#FFFFFF,#1A1E42);
+  --border:light-dark(#DCE9FF,#232848);
+  --muted:light-dark(#7A95C0,#4A5A80);
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --cloud-shape:light-dark(#DCE9FF,#2A2F63);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow:hidden}
+#app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+/* Header */
+.hdr{background:var(--sky);padding:14px 20px 12px;padding-top:calc(14px + var(--safe-t));display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(47,123,246,.25);flex-shrink:0;position:relative;z-index:10}
+.hdr-ck{font-family:Modak,sans-serif;font-size:26px;letter-spacing:2px;line-height:1;color:light-dark(#14213D,#fff);-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill}
+.hdr-sub{font:600 10px Fredoka;letter-spacing:3.5px;text-transform:uppercase;color:var(--deep);opacity:.65;padding-left:1px}
+.hdr-back{background:none;border:none;color:var(--blue);font:600 15px Fredoka;cursor:pointer;display:flex;align-items:center;gap:4px;padding:4px 0;touch-action:manipulation}
+.theme-btn{background:none;border:none;cursor:pointer;padding:6px;color:var(--blue);display:flex;align-items:center;justify-content:center;border-radius:50%}
+.theme-btn:active{background:rgba(47,123,246,.12)}
+
+/* Nav */
+.nav{flex-shrink:0;background:var(--cloud);border-top:1.5px solid var(--border);display:flex;padding-bottom:var(--safe-b);box-shadow:0 -4px 24px rgba(0,0,0,.07);position:relative;z-index:10}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px 11px;border:none;background:transparent;cursor:pointer;color:var(--muted);font:600 11px Fredoka;letter-spacing:.2px;transition:color .15s;touch-action:manipulation}
+.nb.on{color:var(--blue)}
+.nb svg{width:22px;height:22px}
+
+/* Screens */
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:20px 16px 80px;position:relative;z-index:1}
+
+/* Auth screen */
+#auth-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;position:relative;z-index:1;gap:0}
+.auth-logo{text-align:center;margin-bottom:8px}
+.auth-logo .ck{font-family:Modak,sans-serif;font-size:42px;letter-spacing:3px;color:light-dark(#14213D,#fff);-webkit-text-stroke:3px #2F7BF6;paint-order:stroke fill;line-height:1}
+.auth-logo .sub{font:600 12px Fredoka;letter-spacing:5px;text-transform:uppercase;color:var(--deep);opacity:.65;margin-top:2px}
+.auth-card{background:var(--cloud);border:1.5px solid var(--border);border-radius:24px;padding:28px 24px 32px;width:100%;max-width:360px;margin-top:28px;box-shadow:0 8px 40px rgba(47,123,246,.1)}
+.auth-card h2{font:600 22px Fredoka;margin-bottom:4px}
+.auth-card p{font-size:14px;color:var(--muted);margin-bottom:22px;line-height:1.45}
+.fg{margin-bottom:14px}
+.fg label{display:block;font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;margin-bottom:5px}
+.fg input{width:100%;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font:16px Fredoka;color:var(--ink);outline:none;transition:border-color .15s}
+.fg input:focus{border-color:var(--blue)}
+.primary-btn{width:100%;background:var(--blue);color:#fff;font:600 17px Fredoka;padding:14px;border-radius:999px;border:none;cursor:pointer;box-shadow:0 4px 0 #1A4AA6;transition:opacity .15s;margin-top:4px}
+.primary-btn:active{opacity:.85}
+.primary-btn:disabled{opacity:.5;cursor:default}
+.auth-hint{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+.auth-hint button{background:none;border:none;color:var(--blue);font:600 13px Fredoka;cursor:pointer;padding:0}
+.otp-inputs{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.otp-inputs input{width:44px;height:54px;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;font:600 24px Fredoka;color:var(--ink);text-align:center;outline:none;transition:border-color .15s;padding:0}
+.otp-inputs input:focus{border-color:var(--blue)}
+
+/* People home */
+.section-head{margin-bottom:18px}
+.section-head h2{font:600 26px Fredoka;margin-bottom:3px}
+.section-head p{font-size:14px;color:var(--muted)}
+.people-grid{display:flex;flex-direction:column;gap:12px}
+.person-card{background:var(--soft);border-radius:20px;padding:18px 18px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;border:1.5px solid var(--border);transition:border-color .15s,box-shadow .15s;touch-action:manipulation;width:100%;text-align:left;font:inherit;color:inherit}
+.person-card:active{opacity:.85}
+.person-avatar{width:52px;height:52px;border-radius:16px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;border:2px solid rgba(47,123,246,.2)}
+.person-info{flex:1;min-width:0}
+.person-name{font:600 18px Fredoka;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person-meta{font-size:13px;color:var(--muted)}
+.person-progress{height:4px;background:var(--border);border-radius:999px;margin-top:8px;overflow:hidden}
+.person-progress-bar{height:100%;background:var(--blue);border-radius:999px;transition:width .4s}
+.person-arrow{color:var(--muted);flex-shrink:0}
+.empty-state{text-align:center;padding:48px 20px}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+.empty-state h3{font:600 20px Fredoka;margin-bottom:6px}
+.empty-state p{font-size:14px;color:var(--muted);line-height:1.5}
+
+/* Add person FAB */
+.fab{position:fixed;bottom:calc(70px + var(--safe-b) + 12px);right:calc(50% - 215px + 16px);width:52px;height:52px;background:var(--blue);border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(47,123,246,.4);z-index:20;touch-action:manipulation}
+.fab:active{opacity:.85;transform:scale(.96)}
+.fab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round}
+
+/* Wishlist detail */
+#wishlist-screen{flex:1;display:none;flex-direction:column;overflow:hidden}
+#wishlist-screen.open{display:flex}
+.wl-hdr{background:var(--sky);padding:14px 20px 12px;padding-top:calc(14px + var(--safe-t));display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(47,123,246,.25);flex-shrink:0;position:relative;z-index:10}
+.wl-hdr-info{flex:1;min-width:0}
+.wl-person-emoji{font-size:24px;line-height:1}
+.wl-person-name{font:600 20px Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-person-sub{font:600 10px Fredoka;letter-spacing:3px;text-transform:uppercase;color:var(--deep);opacity:.65}
+.wl-filters{display:flex;gap:0;border-bottom:2px solid var(--border);flex-shrink:0;background:var(--bg);position:relative;z-index:9}
+.wl-filter{flex:1;padding:10px 0;font:600 14px Fredoka;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:2.5px solid transparent;margin-bottom:-2px;text-align:center;transition:all .15s;touch-action:manipulation}
+.wl-filter.on{color:var(--blue);border-bottom-color:var(--blue)}
+.wl-items{flex:1;overflow-y:auto;padding:16px 16px 80px;-webkit-overflow-scrolling:touch}
+.item-row{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--soft);border-radius:16px;margin-bottom:10px;cursor:pointer;touch-action:manipulation;border:1.5px solid transparent;transition:border-color .15s}
+.item-row:active{opacity:.85}
+.item-check{width:26px;height:26px;border-radius:8px;border:2px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .2s}
+.item-check.checked{background:var(--blue);border-color:var(--blue)}
+.item-body{flex:1;min-width:0}
+.item-title{font:600 16px Fredoka;margin-bottom:2px;transition:opacity .2s}
+.item-title.bought{text-decoration:line-through;opacity:.45}
+.item-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.item-price{font:600 14px Fredoka;color:var(--blue)}
+.item-tag{font:600 11px Fredoka;padding:2px 9px;border-radius:999px}
+.item-tag.want{background:light-dark(#DBEAFE,#1e3a8a);color:light-dark(#1D4ED8,#93c5fd)}
+.item-tag.need{background:light-dark(#FEF3C7,#451a03);color:light-dark(#D97706,#fcd34d)}
+.item-note{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item-link{font-size:13px;color:var(--blue);font-weight:600;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-fab{position:fixed;bottom:calc(var(--safe-b) + 20px);right:calc(50% - 215px + 16px);background:var(--blue);border-radius:999px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:14px 22px;box-shadow:0 4px 20px rgba(47,123,246,.4);z-index:20;color:#fff;font:600 15px Fredoka;touch-action:manipulation}
+.wl-fab:active{opacity:.85;transform:scale(.98)}
+.wl-empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.wl-empty p{margin-bottom:6px;font-size:15px}
+.wl-empty small{font-size:13px;opacity:.7}
+
+/* Account tab */
+.account-card{background:var(--soft);border-radius:20px;padding:20px;margin-bottom:14px}
+.account-card h3{font:600 16px Fredoka;margin-bottom:14px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-size:12px}
+.account-email{font:600 17px Fredoka;margin-bottom:4px}
+.account-since{font-size:13px;color:var(--muted)}
+.danger-btn{width:100%;background:transparent;color:#EF4444;font:600 16px Fredoka;padding:13px;border-radius:999px;border:2px solid #EF4444;cursor:pointer;margin-top:8px;transition:opacity .15s}
+.danger-btn:active{opacity:.75}
+.sec-lbl{font:600 12px Fredoka;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:20px 0 10px}
+
+/* Modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg);border-radius:24px 24px 0 0;padding:24px 20px;width:100%;max-width:430px;max-height:90dvh;overflow-y:auto;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);padding-bottom:calc(24px + var(--safe-b))}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-drag{width:36px;height:4px;background:var(--border);border-radius:999px;margin:0 auto 20px}
+.modal h3{font:600 22px Fredoka;margin-bottom:4px}
+.modal .sub{font-size:14px;color:var(--muted);margin-bottom:20px}
+.modal-btns{display:flex;gap:10px;margin-top:20px}
+.modal-cancel{flex:1;background:var(--soft);color:var(--ink);font:600 16px Fredoka;padding:13px;border-radius:999px;border:none;cursor:pointer}
+.modal-submit{flex:2;background:var(--blue);color:#fff;font:600 16px Fredoka;padding:13px;border-radius:999px;border:none;cursor:pointer;box-shadow:0 3px 0 #1A4AA6}
+.modal-submit:disabled{opacity:.5;cursor:default;box-shadow:none}
+.emoji-picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.emoji-opt{width:44px;height:44px;border-radius:12px;background:var(--soft);border:2px solid var(--border);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;touch-action:manipulation}
+.emoji-opt.sel{border-color:var(--blue);background:light-dark(#EEF8FF,#0D1A35)}
+.toggle-row{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-bottom:14px}
+.toggle-opt{flex:1;padding:8px;font:600 14px Fredoka;border:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:999px;transition:all .2s;text-align:center;touch-action:manipulation}
+.toggle-opt.on{background:var(--blue);color:#fff}
+.textarea{width:100%;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px;font:15px/1.4 Fredoka;color:var(--ink);outline:none;resize:none;height:72px;transition:border-color .15s}
+.textarea:focus{border-color:var(--blue)}
+.delete-item-btn{background:none;border:none;color:var(--muted);font:600 14px Fredoka;padding:0;cursor:pointer;margin-top:14px;display:block;width:100%;text-align:center;touch-action:manipulation}
+.delete-item-btn:active{color:#EF4444}
+
+/* Toast */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:#14213D;color:#fff;padding:10px 22px;border-radius:999px;font:600 14px Fredoka;z-index:999;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Loading */
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:40px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Wandering clouds */
+@keyframes wander-a{
+  0%  {transform:translate(120px,15px)}
+  16% {transform:translate(360px,-45px)}
+  32% {transform:translate(420px,55px)}
+  50% {transform:translate(210px,85px)}
+  65% {transform:translate(-30px,35px)}
+  80% {transform:translate(85px,-35px)}
+  100%{transform:translate(120px,15px)}
+}
+@keyframes wander-b{
+  0%  {transform:translate(280px,0)}
+  18% {transform:translate(60px,-55px)}
+  38% {transform:translate(-25px,25px)}
+  55% {transform:translate(170px,65px)}
+  74% {transform:translate(410px,25px)}
+  90% {transform:translate(340px,-45px)}
+  100%{transform:translate(280px,0)}
+}
+@keyframes wander-c{
+  0%  {transform:translate(350px,0)}
+  22% {transform:translate(190px,-75px)}
+  42% {transform:translate(20px,-30px)}
+  60% {transform:translate(-25px,55px)}
+  75% {transform:translate(170px,85px)}
+  88% {transform:translate(400px,-35px)}
+  100%{transform:translate(350px,0)}
+}
+@keyframes wander-d{
+  0%  {transform:translate(80px,-10px)}
+  15% {transform:translate(400px,-55px)}
+  30% {transform:translate(445px,35px)}
+  48% {transform:translate(255px,65px)}
+  62% {transform:translate(35px,25px)}
+  76% {transform:translate(-35px,-40px)}
+  90% {transform:translate(55px,-60px)}
+  100%{transform:translate(80px,-10px)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- Background clouds -->
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="200" height="120" style="position:absolute;top:-16px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-a 95s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".9"><circle cx="41" cy="74" r="41"/><circle cx="97" cy="54" r="55"/><circle cx="153" cy="78" r="37"/><rect x="10" y="76" width="176" height="40" rx="20"/></g>
+</svg>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="120" height="82" style="position:absolute;top:70px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-b 58s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".6"><circle cx="22" cy="46" r="22"/><circle cx="56" cy="30" r="30"/><circle cx="90" cy="48" r="22"/><rect x="8" y="48" width="104" height="26" rx="13"/></g>
+</svg>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="210" height="130" style="position:absolute;bottom:-18px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-c 115s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".75"><circle cx="43" cy="74" r="43"/><circle cx="103" cy="52" r="57"/><circle cx="161" cy="76" r="39"/><rect x="10" y="76" width="184" height="42" rx="21"/></g>
+</svg>
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="104" height="68" style="position:absolute;bottom:65px;left:0;pointer-events:none;z-index:0;overflow:visible;animation:wander-d 48s ease-in-out infinite">
+  <g style="fill:var(--cloud-shape)" opacity=".6"><circle cx="20" cy="38" r="20"/><circle cx="48" cy="24" r="26"/><circle cx="76" cy="40" r="18"/><rect x="8" y="40" width="86" height="22" rx="11"/></g>
+</svg>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="auth-screen" style="display:none">
+  <div class="auth-logo">
+    <div class="ck">cloud kids</div>
+    <div class="sub">wishlist</div>
+  </div>
+  <div class="auth-card">
+    <!-- Step 1: Email -->
+    <div id="auth-step-email">
+      <h2>Sign in</h2>
+      <p>Enter your email and we'll send you a one-time code — no password needed.</p>
+      <div class="fg">
+        <label>Email address</label>
+        <input id="auth-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
+      </div>
+      <button class="primary-btn" id="auth-send-btn" onclick="sendOtp()">Send Code</button>
+      <div id="auth-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
+    </div>
+    <!-- Step 2: OTP -->
+    <div id="auth-step-otp" style="display:none">
+      <h2>Enter code</h2>
+      <p id="auth-otp-hint">We sent a 6-digit code to <strong id="auth-otp-email"></strong></p>
+      <div class="otp-inputs" id="otp-inputs">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
+        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
+      </div>
+      <button class="primary-btn" id="auth-verify-btn" onclick="verifyOtp()" style="margin-top:16px" disabled>Verify</button>
+      <div id="auth-otp-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
+      <div class="auth-hint">Wrong email? <button onclick="backToEmail()">Go back</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP (shown after auth)
+═══════════════════════════════════════════ -->
+<div id="main-app" style="display:none;flex:1;flex-direction:column;overflow:hidden">
+
+  <!-- Header (home + account) -->
+  <header class="hdr" id="main-hdr">
+    <div>
+      <div class="hdr-ck">cloud kids</div>
+      <div class="hdr-sub">wishlist</div>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg id="theme-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+  </header>
+
+  <!-- Wishlist detail header (replaces main hdr when list open) -->
+  <header class="wl-hdr" id="wl-hdr" style="display:none">
+    <button class="hdr-back" onclick="closeWishlist()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Wishlists
+    </button>
+    <div class="wl-hdr-info">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="wl-person-emoji" id="wl-person-emoji"></span>
+        <div>
+          <div class="wl-person-name" id="wl-person-name"></div>
+          <div class="wl-person-sub">wishlist</div>
+        </div>
+      </div>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg id="theme-icon-wl" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+  </header>
+
+  <!-- Tabs container -->
+  <div style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+
+    <!-- HOME TAB -->
+    <div id="tab-home" class="screen" style="display:none">
+      <div class="section-head">
+        <h2>Wishlists</h2>
+        <p>Tap a person to see their wishlist.</p>
+      </div>
+      <div class="people-grid" id="people-grid">
+        <div class="spinner"></div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT TAB -->
+    <div id="tab-account" class="screen" style="display:none">
+      <div class="section-head">
+        <h2>Account</h2>
+      </div>
+      <div class="account-card">
+        <h3>Signed in as</h3>
+        <div class="account-email" id="acct-email">—</div>
+        <div class="account-since" id="acct-since"></div>
+      </div>
+      <div class="sec-lbl">Your wishlists</div>
+      <div class="account-card">
+        <p style="font-size:14px;color:var(--muted);line-height:1.5">Manage your people and their wishlists from the <strong style="color:var(--ink)">Wishlists</strong> tab. Tap any item to mark it as got.</p>
+      </div>
+      <button class="danger-btn" onclick="signOut()">Sign Out</button>
+    </div>
+
+    <!-- WISHLIST DETAIL -->
+    <div id="wishlist-screen">
+      <div class="wl-filters">
+        <button class="wl-filter on" id="wf-all" onclick="setFilter('all')">All</button>
+        <button class="wl-filter" id="wf-want" onclick="setFilter('want')">Want</button>
+        <button class="wl-filter" id="wf-need" onclick="setFilter('need')">Need</button>
+        <button class="wl-filter" id="wf-got" onclick="setFilter('got')">Got ✓</button>
+      </div>
+      <div class="wl-items" id="wl-items-list"></div>
+    </div>
+
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="nav" id="main-nav">
+    <button class="nb on" id="nav-home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Wishlists
+    </button>
+    <button class="nb" id="nav-account" onclick="switchTab('account')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Account
+    </button>
+  </nav>
+
+  <!-- FAB: Add person (home tab) -->
+  <button class="fab" id="fab-add-person" onclick="openAddPerson()" aria-label="Add person" style="display:none">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <!-- FAB: Add item (wishlist detail) -->
+  <button class="wl-fab" id="fab-add-item" onclick="openAddItem(null)" style="display:none">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Item
+  </button>
+
+</div><!-- /main-app -->
+
+<!-- ═══════════════════════════════════════════
+     ADD PERSON MODAL
+═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="person-modal" onclick="closePersonModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-drag"></div>
+    <h3 id="person-modal-title">Add person</h3>
+    <p class="sub" id="person-modal-sub">Create a wishlist for a child or yourself.</p>
+    <div class="fg">
+      <label>Name</label>
+      <input id="pm-name" type="text" placeholder="e.g. Emma, Dad, Mom…" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label>Emoji</label>
+      <div class="emoji-picker" id="emoji-picker">
+        <button class="emoji-opt sel" data-emoji="🎁" onclick="selectEmoji(this)">🎁</button>
+        <button class="emoji-opt" data-emoji="👦" onclick="selectEmoji(this)">👦</button>
+        <button class="emoji-opt" data-emoji="👧" onclick="selectEmoji(this)">👧</button>
+        <button class="emoji-opt" data-emoji="🧒" onclick="selectEmoji(this)">🧒</button>
+        <button class="emoji-opt" data-emoji="👶" onclick="selectEmoji(this)">👶</button>
+        <button class="emoji-opt" data-emoji="👨" onclick="selectEmoji(this)">👨</button>
+        <button class="emoji-opt" data-emoji="👩" onclick="selectEmoji(this)">👩</button>
+        <button class="emoji-opt" data-emoji="🧑" onclick="selectEmoji(this)">🧑</button>
+        <button class="emoji-opt" data-emoji="⭐" onclick="selectEmoji(this)">⭐</button>
+        <button class="emoji-opt" data-emoji="🐣" onclick="selectEmoji(this)">🐣</button>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closePersonModalDirect()">Cancel</button>
+      <button class="modal-submit" id="pm-submit" onclick="savePerson()">Add Person</button>
+    </div>
+    <button class="delete-item-btn" id="pm-delete" style="display:none;color:#EF4444" onclick="deletePerson()">Remove this person & their wishlist</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADD / EDIT ITEM MODAL
+═══════════════════════════════════════════ -->
+<div class="modal-overlay" id="item-modal" onclick="closeItemModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-drag"></div>
+    <h3 id="item-modal-title">Add item</h3>
+    <p class="sub" id="item-modal-sub">What's on the wishlist?</p>
+    <div class="fg">
+      <label>What is it?</label>
+      <input id="im-title" type="text" placeholder="e.g. LEGO set, new headphones…" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label>Tag</label>
+      <div class="toggle-row">
+        <button class="toggle-opt on" id="tag-want" onclick="selectTag('want')">Want</button>
+        <button class="toggle-opt" id="tag-need" onclick="selectTag('need')">Need</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Price (optional)</label>
+      <input id="im-price" type="text" placeholder="$29.99" inputmode="decimal" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label>Link (optional)</label>
+      <input id="im-url" type="url" placeholder="https://…" inputmode="url" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label>Notes (optional)</label>
+      <textarea class="textarea" id="im-note" placeholder="Size, color, any details…"></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeItemModalDirect()">Cancel</button>
+      <button class="modal-submit" id="im-submit" onclick="saveItem()">Add Item</button>
+    </div>
+    <button class="delete-item-btn" id="im-delete" style="display:none" onclick="deleteItem()">Delete this item</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     REQUIRED SUPABASE TABLES (run once):
+
+  create table wl_people (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid references auth.users not null,
+    name text not null,
+    emoji text default '🎁',
+    created_at timestamptz default now()
+  );
+  alter table wl_people enable row level security;
+  create policy "own" on wl_people for all using (auth.uid() = user_id);
+
+  create table wl_items (
+    id uuid primary key default gen_random_uuid(),
+    person_id uuid references wl_people on delete cascade not null,
+    user_id uuid references auth.users not null,
+    title text not null,
+    note text default '',
+    url text default '',
+    price text default '',
+    tag text default 'want',
+    bought boolean default false,
+    created_at timestamptz default now()
+  );
+  alter table wl_items enable row level security;
+  create policy "own" on wl_items for all using (auth.uid() = user_id);
+
+═══════════════════════════════════════════ -->
+
+<script>
+const SUPABASE_URL = 'https://mtzdxmlzjmitghwoarxj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_NOHl8QLMRb0ksMoQv3TdkA_SGOES5bT';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── State ─────────────────────────────────────────────────────────────
+let currentUser = null;
+let people = [];
+let currentPerson = null;
+let currentItems = [];
+let currentFilter = 'all';
+let editingPersonId = null;
+let editingItemId = null;
+let otpEmail = '';
+
+// ── Theme ─────────────────────────────────────────────────────────────
+function getTheme(){
+  return localStorage.getItem('ck_theme') ||
+    (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+}
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  const moonPath = '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+  const sunPath = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  const icon = t === 'dark' ? sunPath : moonPath;
+  document.querySelectorAll('#theme-icon,#theme-icon-wl').forEach(el => el.innerHTML = icon);
+}
+function toggleTheme(){
+  const t = getTheme() === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('ck_theme', t);
+  applyTheme(t);
+}
+applyTheme(getTheme());
+
+// ── Toast ──────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── Auth ───────────────────────────────────────────────────────────────
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function init(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(session?.user){
+    currentUser = session.user;
+    showApp();
+  } else {
+    showAuth();
+  }
+  sb.auth.onAuthStateChange((event, session) => {
+    if(event === 'SIGNED_IN' && session?.user && !currentUser){
+      currentUser = session.user;
+      showApp();
+    }
+  });
+}
+
+function showAuth(){
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('main-app').style.display = 'none';
+}
+
+function showApp(){
+  document.getElementById('auth-screen').style.display = 'none';
+  const mainApp = document.getElementById('main-app');
+  mainApp.style.display = 'flex';
+  mainApp.style.flexDirection = 'column';
+  document.getElementById('acct-email').textContent = currentUser.email || '—';
+  const created = currentUser.created_at
+    ? new Date(currentUser.created_at).toLocaleDateString('en-US', {month:'long', year:'numeric'})
+    : '';
+  document.getElementById('acct-since').textContent = created ? `Member since ${created}` : '';
+  switchTab('home');
+}
+
+async function sendOtp(){
+  const email = document.getElementById('auth-email').value.trim().toLowerCase();
+  if(!email || !email.includes('@')){ document.getElementById('auth-error').textContent = 'Please enter a valid email.'; return; }
+  const btn = document.getElementById('auth-send-btn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  document.getElementById('auth-error').textContent = '';
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  if(error){
+    btn.disabled = false; btn.textContent = 'Send Code';
+    document.getElementById('auth-error').textContent = error.message || 'Something went wrong.';
+    return;
+  }
+  otpEmail = email;
+  document.getElementById('auth-otp-email').textContent = email;
+  document.getElementById('auth-step-email').style.display = 'none';
+  document.getElementById('auth-step-otp').style.display = '';
+  btn.disabled = false; btn.textContent = 'Send Code';
+  // Focus first OTP input
+  document.querySelector('#otp-inputs input').focus();
+}
+
+function backToEmail(){
+  document.getElementById('auth-step-otp').style.display = 'none';
+  document.getElementById('auth-step-email').style.display = '';
+  document.getElementById('auth-otp-error').textContent = '';
+  document.querySelectorAll('#otp-inputs input').forEach(i => i.value = '');
+}
+
+// Wire OTP input navigation
+document.querySelectorAll('#otp-inputs input').forEach((input, idx, arr) => {
+  input.addEventListener('input', e => {
+    const val = e.target.value.replace(/\D/g,'');
+    e.target.value = val.slice(-1);
+    if(val && idx < arr.length - 1) arr[idx+1].focus();
+    checkOtpReady();
+  });
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Backspace' && !input.value && idx > 0){ arr[idx-1].focus(); arr[idx-1].value = ''; checkOtpReady(); }
+  });
+  // Handle paste
+  input.addEventListener('paste', e => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+    arr.forEach((inp, i) => { inp.value = pasted[i] || ''; });
+    checkOtpReady();
+    if(pasted.length >= 6) document.getElementById('auth-verify-btn').focus();
+    else arr[Math.min(pasted.length, 5)].focus();
+  });
+});
+
+function checkOtpReady(){
+  const code = [...document.querySelectorAll('#otp-inputs input')].map(i => i.value).join('');
+  document.getElementById('auth-verify-btn').disabled = code.length < 6;
+}
+
+async function verifyOtp(){
+  const token = [...document.querySelectorAll('#otp-inputs input')].map(i => i.value).join('');
+  if(token.length < 6) return;
+  const btn = document.getElementById('auth-verify-btn');
+  btn.disabled = true; btn.textContent = 'Verifying…';
+  document.getElementById('auth-otp-error').textContent = '';
+  const { data, error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
+  if(error){
+    btn.disabled = false; btn.textContent = 'Verify';
+    document.getElementById('auth-otp-error').textContent = 'Invalid or expired code. Try again.';
+    return;
+  }
+  currentUser = data.user;
+  showApp();
+}
+
+async function signOut(){
+  await sb.auth.signOut();
+  currentUser = null;
+  people = [];
+  currentPerson = null;
+  showAuth();
+  document.getElementById('auth-step-otp').style.display = 'none';
+  document.getElementById('auth-step-email').style.display = '';
+  document.getElementById('auth-email').value = '';
+  document.querySelectorAll('#otp-inputs input').forEach(i => i.value = '');
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────
+let activeTab = 'home';
+
+function switchTab(tab){
+  activeTab = tab;
+  ['home','account'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t === tab ? 'block' : 'none';
+    document.getElementById('nav-'+t).classList.toggle('on', t === tab);
+  });
+  // Close wishlist detail when switching tabs
+  closeWishlist();
+  document.getElementById('fab-add-person').style.display = tab === 'home' ? 'flex' : 'none';
+  document.getElementById('fab-add-item').style.display = 'none';
+  if(tab === 'home') loadPeople();
+}
+
+// ── People ─────────────────────────────────────────────────────────────
+async function loadPeople(){
+  if(!currentUser) return;
+  const { data, error } = await sb.from('wl_people')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at');
+  if(error){ console.error(error); return; }
+  people = data || [];
+  renderPeople();
+}
+
+async function renderPeople(){
+  const grid = document.getElementById('people-grid');
+  if(!people.length){
+    grid.innerHTML = `<div class="empty-state">
+      <div class="icon">🎁</div>
+      <h3>No wishlists yet</h3>
+      <p>Tap the <strong>+</strong> button to add yourself or a child and start building a wishlist.</p>
+    </div>`;
+    return;
+  }
+  // Fetch item counts per person
+  const ids = people.map(p => p.id);
+  const { data: items } = await sb.from('wl_items')
+    .select('id,person_id,bought')
+    .in('person_id', ids);
+  const itemMap = {};
+  (items||[]).forEach(it => {
+    if(!itemMap[it.person_id]) itemMap[it.person_id] = {total:0,bought:0};
+    itemMap[it.person_id].total++;
+    if(it.bought) itemMap[it.person_id].bought++;
+  });
+  grid.innerHTML = people.map(p => {
+    const counts = itemMap[p.id] || {total:0,bought:0};
+    const pct = counts.total ? Math.round(counts.bought/counts.total*100) : 0;
+    const meta = counts.total === 0 ? 'No items yet'
+      : counts.bought === counts.total ? `All ${counts.total} items got ✓`
+      : `${counts.bought} of ${counts.total} got`;
+    return `<button class="person-card" onclick="openWishlist('${escH(p.id)}')">
+      <div class="person-avatar">${escH(p.emoji)}</div>
+      <div class="person-info">
+        <div class="person-name">${escH(p.name)}</div>
+        <div class="person-meta">${meta}</div>
+        ${counts.total > 0 ? `<div class="person-progress"><div class="person-progress-bar" style="width:${pct}%"></div></div>` : ''}
+      </div>
+      <div class="person-arrow">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+// ── Wishlist Detail ────────────────────────────────────────────────────
+function openWishlist(personId){
+  currentPerson = people.find(p => p.id === personId);
+  if(!currentPerson) return;
+  currentFilter = 'all';
+  // UI swap
+  document.getElementById('main-hdr').style.display = 'none';
+  document.getElementById('wl-hdr').style.display = 'flex';
+  document.getElementById('main-nav').style.display = 'none';
+  document.getElementById('fab-add-person').style.display = 'none';
+  document.getElementById('fab-add-item').style.display = 'flex';
+  document.getElementById('tab-home').style.display = 'none';
+  document.getElementById('tab-account').style.display = 'none';
+  document.getElementById('wishlist-screen').style.display = 'flex';
+  document.getElementById('wl-person-emoji').textContent = currentPerson.emoji;
+  document.getElementById('wl-person-name').textContent = currentPerson.name;
+  // Reset filter buttons
+  ['all','want','need','got'].forEach(f => document.getElementById('wf-'+f).classList.toggle('on', f === 'all'));
+  loadItems();
+}
+
+function closeWishlist(){
+  document.getElementById('main-hdr').style.display = 'flex';
+  document.getElementById('wl-hdr').style.display = 'none';
+  document.getElementById('main-nav').style.display = 'flex';
+  document.getElementById('fab-add-item').style.display = 'none';
+  document.getElementById('wishlist-screen').style.display = 'none';
+  if(activeTab === 'home'){
+    document.getElementById('tab-home').style.display = 'block';
+    document.getElementById('fab-add-person').style.display = 'flex';
+  } else {
+    document.getElementById('tab-account').style.display = 'block';
+  }
+  currentPerson = null;
+  // Refresh people list to update counts
+  if(activeTab === 'home') renderPeople();
+}
+
+async function loadItems(){
+  if(!currentPerson) return;
+  const { data, error } = await sb.from('wl_items')
+    .select('*')
+    .eq('person_id', currentPerson.id)
+    .order('created_at');
+  if(error){ console.error(error); return; }
+  currentItems = data || [];
+  renderItems();
+}
+
+function setFilter(f){
+  currentFilter = f;
+  ['all','want','need','got'].forEach(id => document.getElementById('wf-'+id).classList.toggle('on', id === f));
+  renderItems();
+}
+
+function renderItems(){
+  const list = document.getElementById('wl-items-list');
+  let filtered = currentItems;
+  if(currentFilter === 'want') filtered = currentItems.filter(i => i.tag === 'want' && !i.bought);
+  else if(currentFilter === 'need') filtered = currentItems.filter(i => i.tag === 'need' && !i.bought);
+  else if(currentFilter === 'got') filtered = currentItems.filter(i => i.bought);
+  else filtered = currentItems; // all
+  if(!filtered.length){
+    const msgs = {
+      all: ['No items yet', 'Tap "Add Item" to start building this wishlist.'],
+      want: ['Nothing here', 'No want items yet.'],
+      need: ['Nothing here', 'No need items yet.'],
+      got: ['Nothing got yet', 'Mark items as got by tapping the checkbox.']
+    };
+    const [h,s] = msgs[currentFilter];
+    list.innerHTML = `<div class="wl-empty"><p>${h}</p><small>${s}</small></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(item => {
+    const checkIcon = item.bought
+      ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+      : '';
+    const priceHtml = item.price ? `<span class="item-price">${escH(item.price)}</span>` : '';
+    const tagHtml = `<span class="item-tag ${escH(item.tag)}">${item.tag === 'want' ? 'Want' : 'Need'}</span>`;
+    const noteHtml = item.note ? `<div class="item-note">${escH(item.note)}</div>` : '';
+    const urlHtml = item.url ? `<div class="item-link">🔗 ${escH(item.url.replace(/^https?:\/\//,''))}</div>` : '';
+    return `<div class="item-row" onclick="openEditItem('${escH(item.id)}')">
+      <button class="item-check${item.bought?' checked':''}" onclick="toggleBought(event,'${escH(item.id)}')" aria-label="${item.bought?'Mark not got':'Mark got'}">${checkIcon}</button>
+      <div class="item-body">
+        <div class="item-title${item.bought?' bought':''}">${escH(item.title)}</div>
+        <div class="item-meta">${priceHtml}${tagHtml}</div>
+        ${noteHtml}
+        ${urlHtml}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleBought(e, itemId){
+  e.stopPropagation();
+  const item = currentItems.find(i => i.id === itemId);
+  if(!item) return;
+  const newVal = !item.bought;
+  item.bought = newVal;
+  renderItems();
+  const { error } = await sb.from('wl_items').update({bought: newVal}).eq('id', itemId);
+  if(error){ item.bought = !newVal; renderItems(); toast('Could not update. Try again.'); }
+  else toast(newVal ? '✓ Got it!' : 'Moved back to list');
+}
+
+// ── Add / Edit Person ───────────────────────────────────────────────────
+let selectedEmoji = '🎁';
+
+function openAddPerson(){
+  editingPersonId = null;
+  selectedEmoji = '🎁';
+  document.getElementById('pm-name').value = '';
+  document.getElementById('person-modal-title').textContent = 'Add person';
+  document.getElementById('person-modal-sub').textContent = 'Create a wishlist for a child or yourself.';
+  document.getElementById('pm-submit').textContent = 'Add Person';
+  document.getElementById('pm-delete').style.display = 'none';
+  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.toggle('sel', b.dataset.emoji === '🎁'));
+  document.getElementById('person-modal').classList.add('open');
+  setTimeout(() => document.getElementById('pm-name').focus(), 350);
+}
+
+function openEditPerson(personId){
+  const p = people.find(x => x.id === personId);
+  if(!p) return;
+  editingPersonId = personId;
+  selectedEmoji = p.emoji;
+  document.getElementById('pm-name').value = p.name;
+  document.getElementById('person-modal-title').textContent = 'Edit person';
+  document.getElementById('person-modal-sub').textContent = 'Update name or emoji.';
+  document.getElementById('pm-submit').textContent = 'Save';
+  document.getElementById('pm-delete').style.display = 'block';
+  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.toggle('sel', b.dataset.emoji === p.emoji));
+  document.getElementById('person-modal').classList.add('open');
+}
+
+function selectEmoji(btn){
+  selectedEmoji = btn.dataset.emoji;
+  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function closePersonModal(e){ if(e.target === document.getElementById('person-modal')) closePersonModalDirect(); }
+function closePersonModalDirect(){ document.getElementById('person-modal').classList.remove('open'); editingPersonId = null; }
+
+async function savePerson(){
+  const name = document.getElementById('pm-name').value.trim();
+  if(!name){ toast('Please enter a name.'); return; }
+  const btn = document.getElementById('pm-submit');
+  btn.disabled = true; btn.textContent = editingPersonId ? 'Saving…' : 'Adding…';
+  if(editingPersonId){
+    const { error } = await sb.from('wl_people').update({name, emoji: selectedEmoji}).eq('id', editingPersonId);
+    if(error){ btn.disabled = false; btn.textContent = 'Save'; toast('Error saving. Try again.'); return; }
+    toast('Updated!');
+  } else {
+    const { error } = await sb.from('wl_people').insert({user_id: currentUser.id, name, emoji: selectedEmoji});
+    if(error){ btn.disabled = false; btn.textContent = 'Add Person'; toast('Error adding. Try again.'); return; }
+    toast(`${name}'s wishlist created 🎉`);
+  }
+  btn.disabled = false;
+  closePersonModalDirect();
+  await loadPeople();
+}
+
+async function deletePerson(){
+  if(!editingPersonId) return;
+  const p = people.find(x => x.id === editingPersonId);
+  if(!confirm(`Remove ${p?.name||'this person'} and all their wishlist items?`)) return;
+  const btn = document.getElementById('pm-delete');
+  btn.textContent = 'Removing…';
+  const { error } = await sb.from('wl_people').delete().eq('id', editingPersonId);
+  if(error){ btn.textContent = 'Remove this person & their wishlist'; toast('Error removing. Try again.'); return; }
+  toast('Removed.');
+  closePersonModalDirect();
+  await loadPeople();
+}
+
+// ── Add / Edit Item ─────────────────────────────────────────────────────
+let selectedTag = 'want';
+
+function openAddItem(personId){
+  editingItemId = null;
+  selectedTag = 'want';
+  document.getElementById('im-title').value = '';
+  document.getElementById('im-price').value = '';
+  document.getElementById('im-url').value = '';
+  document.getElementById('im-note').value = '';
+  document.getElementById('item-modal-title').textContent = 'Add item';
+  document.getElementById('item-modal-sub').textContent = currentPerson ? `For ${currentPerson.name}'s wishlist` : 'What\'s on the wishlist?';
+  document.getElementById('im-submit').textContent = 'Add Item';
+  document.getElementById('im-submit').disabled = false;
+  document.getElementById('im-delete').style.display = 'none';
+  selectTag('want');
+  document.getElementById('item-modal').classList.add('open');
+  setTimeout(() => document.getElementById('im-title').focus(), 350);
+}
+
+function openEditItem(itemId){
+  const item = currentItems.find(i => i.id === itemId);
+  if(!item) return;
+  editingItemId = itemId;
+  selectedTag = item.tag || 'want';
+  document.getElementById('im-title').value = item.title;
+  document.getElementById('im-price').value = item.price || '';
+  document.getElementById('im-url').value = item.url || '';
+  document.getElementById('im-note').value = item.note || '';
+  document.getElementById('item-modal-title').textContent = 'Edit item';
+  document.getElementById('item-modal-sub').textContent = 'Update this wishlist item.';
+  document.getElementById('im-submit').textContent = 'Save';
+  document.getElementById('im-submit').disabled = false;
+  document.getElementById('im-delete').style.display = 'block';
+  selectTag(item.tag || 'want');
+  document.getElementById('item-modal').classList.add('open');
+}
+
+function selectTag(tag){
+  selectedTag = tag;
+  document.getElementById('tag-want').classList.toggle('on', tag === 'want');
+  document.getElementById('tag-need').classList.toggle('on', tag === 'need');
+}
+
+function closeItemModal(e){ if(e.target === document.getElementById('item-modal')) closeItemModalDirect(); }
+function closeItemModalDirect(){ document.getElementById('item-modal').classList.remove('open'); editingItemId = null; }
+
+async function saveItem(){
+  const title = document.getElementById('im-title').value.trim();
+  if(!title){ toast('Please enter a title.'); return; }
+  const price = document.getElementById('im-price').value.trim();
+  const url = document.getElementById('im-url').value.trim();
+  const note = document.getElementById('im-note').value.trim();
+  const btn = document.getElementById('im-submit');
+  btn.disabled = true; btn.textContent = editingItemId ? 'Saving…' : 'Adding…';
+  if(editingItemId){
+    const { error } = await sb.from('wl_items').update({title, price, url, note, tag: selectedTag}).eq('id', editingItemId);
+    if(error){ btn.disabled = false; btn.textContent = 'Save'; toast('Error saving. Try again.'); return; }
+    toast('Item updated!');
+  } else {
+    const { error } = await sb.from('wl_items').insert({
+      person_id: currentPerson.id,
+      user_id: currentUser.id,
+      title, price, url, note,
+      tag: selectedTag,
+      bought: false
+    });
+    if(error){ btn.disabled = false; btn.textContent = 'Add Item'; toast('Error adding. Try again.'); return; }
+    toast('Item added!');
+  }
+  btn.disabled = false;
+  closeItemModalDirect();
+  await loadItems();
+}
+
+async function deleteItem(){
+  if(!editingItemId) return;
+  const item = currentItems.find(i => i.id === editingItemId);
+  if(!confirm(`Delete "${item?.title||'this item'}"?`)) return;
+  const btn = document.getElementById('im-delete');
+  btn.textContent = 'Deleting…';
+  const { error } = await sb.from('wl_items').delete().eq('id', editingItemId);
+  if(error){ btn.textContent = 'Delete this item'; toast('Error deleting. Try again.'); return; }
+  toast('Item deleted.');
+  closeItemModalDirect();
+  await loadItems();
+}
+
+// Long-press on person card to edit
+let pressTimer;
+document.getElementById('people-grid').addEventListener('touchstart', e => {
+  const card = e.target.closest('.person-card');
+  if(!card) return;
+  pressTimer = setTimeout(() => {
+    const personId = card.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+    if(personId) openEditPerson(personId);
+  }, 600);
+}, {passive:true});
+document.getElementById('people-grid').addEventListener('touchend', () => clearTimeout(pressTimer), {passive:true});
+document.getElementById('people-grid').addEventListener('touchmove', () => clearTimeout(pressTimer), {passive:true});
+
+// ── Boot ───────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
