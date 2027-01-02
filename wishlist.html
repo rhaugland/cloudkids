@@ -81,7 +81,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .people-grid{display:flex;flex-direction:column;gap:12px}
 .person-card{background:var(--soft);border-radius:20px;padding:18px 18px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;border:1.5px solid var(--border);transition:border-color .15s,box-shadow .15s;touch-action:manipulation;width:100%;text-align:left;font:inherit;color:inherit}
 .person-card:active{opacity:.85}
-.person-avatar{width:52px;height:52px;border-radius:16px;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;border:2px solid rgba(47,123,246,.2)}
+.person-avatar{width:52px;height:52px;border-radius:16px;background:var(--sky);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid rgba(47,123,246,.2);color:var(--blue)}
 .person-info{flex:1;min-width:0}
 .person-name{font:600 18px Fredoka;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .person-meta{font-size:13px;color:var(--muted)}
@@ -125,7 +125,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 #wishlist-screen.open{display:flex}
 .wl-hdr{background:var(--sky);padding:14px 20px 12px;padding-top:calc(14px + var(--safe-t));display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(47,123,246,.25);flex-shrink:0;position:relative;z-index:10}
 .wl-hdr-info{flex:1;min-width:0}
-.wl-person-emoji{font-size:24px;line-height:1}
+.wl-person-icon{width:34px;height:34px;background:rgba(47,123,246,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--blue)}
 .wl-person-name{font:600 20px Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wl-person-sub{font:600 10px Fredoka;letter-spacing:3px;text-transform:uppercase;color:var(--deep);opacity:.65}
 .wl-filters{display:flex;gap:0;border-bottom:2px solid var(--border);flex-shrink:0;background:var(--bg);position:relative;z-index:9}
@@ -349,7 +349,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     </button>
     <div class="wl-hdr-info">
       <div style="display:flex;align-items:center;gap:8px">
-        <span class="wl-person-emoji" id="wl-person-emoji"></span>
+        <div class="wl-person-icon" id="wl-person-icon"></div>
         <div>
           <div class="wl-person-name" id="wl-person-name"></div>
           <div class="wl-person-sub">wishlist</div>
@@ -787,15 +787,17 @@ async function createPendingPeople(user){
   const rows = pendingChildren.map(c => ({
     user_id: user.id,
     name: [c.first, c.last].filter(Boolean).join(' '),
-    emoji: roleEmoji(c.role),
     role: c.role || 'child'
   }));
   await sb.from('wl_people').insert(rows);
 }
 
-function roleEmoji(role){
-  return role === 'self' ? '🧑' : role === 'spouse' ? '💑' : '🧒';
-}
+const ROLE_ICONS = {
+  self:   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  spouse: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>`,
+  child:  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+};
+function roleIconSvg(role){ return ROLE_ICONS[role] || ROLE_ICONS.child; }
 
 async function signOut(){
   await sb.auth.signOut();
@@ -865,7 +867,7 @@ async function renderPeople(){
       : counts.bought === counts.total ? `All ${counts.total} items got ✓`
       : `${counts.bought} of ${counts.total} got`;
     return `<button class="person-card" onclick="openWishlist('${escH(p.id)}')">
-      <div class="person-avatar">${escH(p.emoji)}</div>
+      <div class="person-avatar">${roleIconSvg(p.role)}</div>
       <div class="person-info">
         <div class="person-name">${escH(p.name)}</div>
         <div class="person-meta">${meta}</div>
@@ -892,7 +894,7 @@ function openWishlist(personId){
   document.getElementById('tab-home').style.display = 'none';
   document.getElementById('tab-account').style.display = 'none';
   document.getElementById('wishlist-screen').style.display = 'flex';
-  document.getElementById('wl-person-emoji').textContent = currentPerson.emoji;
+  document.getElementById('wl-person-icon').innerHTML = roleIconSvg(currentPerson.role);
   document.getElementById('wl-person-name').textContent = currentPerson.name;
   // Reset filter buttons
   ['all','want','need','got'].forEach(f => document.getElementById('wf-'+f).classList.toggle('on', f === 'all'));
@@ -1038,12 +1040,12 @@ async function savePerson(){
   if(editingPersonId){
     const p = people.find(x => x.id === editingPersonId);
     const role = p?.role === 'self' ? 'self' : selectedPersonRole;
-    const { error } = await sb.from('wl_people').update({name, emoji: roleEmoji(role), role}).eq('id', editingPersonId);
+    const { error } = await sb.from('wl_people').update({name, role}).eq('id', editingPersonId);
     if(error){ btn.disabled = false; btn.textContent = 'Save'; toast('Error saving. Try again.'); return; }
     toast('Updated!');
   } else {
     const role = selectedPersonRole;
-    const { error } = await sb.from('wl_people').insert({user_id: currentUser.id, name, emoji: roleEmoji(role), role});
+    const { error } = await sb.from('wl_people').insert({user_id: currentUser.id, name, role});
     if(error){ btn.disabled = false; btn.textContent = 'Add'; toast('Error adding. Try again.'); return; }
     toast(`${first}'s wishlist created!`);
   }
@@ -1085,9 +1087,10 @@ function renderPersonChips(preselectedId){
   }
   wrap.style.display = '';
   selectedItemPersonId = people[0]?.id || null;
-  container.innerHTML = people.map(p =>
-    `<button type="button" class="person-chip${p.id === selectedItemPersonId ? ' sel' : ''}" data-id="${escH(p.id)}" onclick="selectPersonChip(this)">${escH(p.name)}</button>`
-  ).join('') + `<button type="button" class="person-chip person-chip-add" onclick="closeItemModalDirect();openAddPerson()">+ Add person</button>`;
+  container.innerHTML = people.map(p => {
+    const ico = roleIconSvg(p.role).replace(/width="\d+"/, 'width="15"').replace(/height="\d+"/, 'height="15"');
+    return `<button type="button" class="person-chip${p.id === selectedItemPersonId ? ' sel' : ''}" data-id="${escH(p.id)}" onclick="selectPersonChip(this)" style="gap:6px">${ico}${escH(p.name)}</button>`;
+  }).join('') + `<button type="button" class="person-chip person-chip-add" onclick="closeItemModalDirect();openAddPerson()">+ Add person</button>`;
 }
 
 function selectPersonChip(btn){
