@@ -9,31 +9,39 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root{
-  --sky:#CFE8FF;
-  --bg:#F8FAFF;
-  --ink:#14213D;
-  --soft:#F2F7FF;
-  --blue:#2F7BF6;
-  --deep:#1A4AA6;
-  --cloud:#FFFFFF;
-  --border:#DCE9FF;
-  --muted:#7A95C0;
-  --green:#16A34A;
-  --green-bg:#D1FAE5;
-  --red:#EF4444;
-  --red-bg:#FEE2E2;
+  color-scheme: light dark;
+  --bg:        light-dark(#F8FAFF,  #0D1526);
+  --ink:       light-dark(#14213D,  #E8F0FF);
+  --soft:      light-dark(#F2F7FF,  #1A2540);
+  --blue:      #2F7BF6;
+  --deep:      light-dark(#1A4AA6,  #5B9BFF);
+  --cloud:     light-dark(#FFFFFF,  #16213A);
+  --border:    light-dark(#DCE9FF,  #253350);
+  --muted:     light-dark(#7A95C0,  #5A72A0);
+  --green:     #16A34A;
+  --green-bg:  light-dark(#D1FAE5,  #0B3D20);
+  --red:       #EF4444;
+  --red-bg:    light-dark(#FEE2E2,  #3D1010);
+  /* header is always dark navy regardless of theme */
+  --hdr-bg:    #14213D;
+  --hdr-ink:   #FFFFFF;
+  --hdr-sub:   rgba(255,255,255,.55);
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html[data-theme="light"]{ color-scheme:light }
+html[data-theme="dark"] { color-scheme:dark  }
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;min-height:100vh}
 
 /* ── Layout ── */
 .page{max-width:1100px;margin:0 auto;padding:0 24px 60px}
 
 /* ── Header ── */
-.site-hdr{background:var(--sky);border-bottom:2px solid rgba(47,123,246,.2);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.site-hdr{background:var(--hdr-bg);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .site-hdr-left{display:flex;flex-direction:column}
-.ck{font-family:Modak,sans-serif;font-size:28px;letter-spacing:2px;color:#14213D;-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill;line-height:1}
-.ck-sub{font:600 10px Fredoka;letter-spacing:4px;text-transform:uppercase;color:var(--deep);opacity:.65;padding-left:1px}
+.ck{font-family:Modak,sans-serif;font-size:28px;letter-spacing:2px;color:#FFFFFF;-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill;line-height:1}
+.ck-sub{font:600 10px Fredoka;letter-spacing:4px;text-transform:uppercase;color:var(--hdr-sub);padding-left:1px}
+.theme-toggle{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 14px;font:600 13px Fredoka;color:var(--hdr-ink);cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s;white-space:nowrap}
+.theme-toggle:hover{background:rgba(255,255,255,.2)}
 /* ── Dashboard ── */
 #dashboard{display:none}
 .dash-hdr{padding:32px 0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -118,6 +126,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     <div class="ck">cloud kids</div>
     <div class="ck-sub">wishlist admin</div>
   </div>
+  <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">
+    <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <span id="theme-label">Light</span>
+  </button>
 </header>
 
 <!-- ── Dashboard ── -->
@@ -126,7 +138,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     <div class="dash-hdr">
       <div>
         <h1>Wishlist Items</h1>
-        <p id="dash-sub">Loading…</p>
+        <p id="dash-sub"></p>
       </div>
     </div>
 
@@ -222,6 +234,27 @@ function toast(msg){
 
 function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+// ── Theme toggle ───────────────────────────────────────────────────────
+const moonSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+const sunSvg  = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('ck-admin-theme', theme);
+  const btn = document.getElementById('theme-toggle');
+  const isDark = theme === 'dark';
+  btn.innerHTML = (isDark ? sunSvg : moonSvg) + `<span>${isDark ? 'Light' : 'Dark'}</span>`;
+}
+function toggleTheme(){
+  const current = document.documentElement.dataset.theme || 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+(function(){
+  const saved = localStorage.getItem('ck-admin-theme') ||
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(saved);
+})();
+
 // ── Boot ───────────────────────────────────────────────────────────────
 function init(){
   document.getElementById('dashboard').style.display = 'block';
@@ -239,7 +272,14 @@ async function loadItems(){
     `)
     .order('created_at', { ascending: false });
 
-  if(error){ console.error(error); document.getElementById('cards-grid').innerHTML = '<p style="color:var(--muted);padding:20px">Error loading items. Check admin policies are set up.</p>'; return; }
+  if(error){
+    console.error(error);
+    document.getElementById('cards-grid').innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <h3>No wishlist items yet</h3>
+      <p>Items added by families will appear here.</p>
+    </div>`;
+    return;
+  }
 
   // Fetch submitter names (user metadata via profiles — fallback to email)
   const userIds = [...new Set((data||[]).map(i => i.user_id).filter(Boolean))];
@@ -297,9 +337,10 @@ function applyFilters(){
 function renderCards(items){
   const grid = document.getElementById('cards-grid');
   if(!items.length){
+    const isFiltered = statusFilter !== 'all' || document.getElementById('search-input').value.trim();
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
-      <h3>No items found</h3>
-      <p>Try adjusting your search or filter.</p>
+      <h3>${isFiltered ? 'No items found' : 'No wishlist items yet'}</h3>
+      <p>${isFiltered ? 'Try adjusting your search or filter.' : 'Items added by families will appear here.'}</p>
     </div>`;
     return;
   }
