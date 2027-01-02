@@ -48,11 +48,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:20px 16px 80px;position:relative;z-index:1}
 
 /* Auth screen */
-#auth-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;position:relative;z-index:1;gap:0}
-.auth-logo{text-align:center;margin-bottom:8px}
+#auth-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px 20px 40px;padding-top:calc(28px + var(--safe-t));overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
+.auth-logo{text-align:center;margin-bottom:8px;flex-shrink:0}
 .auth-logo .ck{font-family:Modak,sans-serif;font-size:42px;letter-spacing:3px;color:light-dark(#14213D,#fff);-webkit-text-stroke:3px #2F7BF6;paint-order:stroke fill;line-height:1}
 .auth-logo .sub{font:600 12px Fredoka;letter-spacing:5px;text-transform:uppercase;color:var(--deep);opacity:.65;margin-top:2px}
-.auth-card{background:var(--cloud);border:1.5px solid var(--border);border-radius:24px;padding:28px 24px 32px;width:100%;max-width:360px;margin-top:28px;box-shadow:0 8px 40px rgba(47,123,246,.1)}
+.auth-card{background:var(--cloud);border:1.5px solid var(--border);border-radius:24px;padding:28px 24px 32px;width:100%;max-width:390px;margin-top:24px;box-shadow:0 8px 40px rgba(47,123,246,.1)}
 .auth-card h2{font:600 22px Fredoka;margin-bottom:4px}
 .auth-card p{font-size:14px;color:var(--muted);margin-bottom:22px;line-height:1.45}
 .fg{margin-bottom:14px}
@@ -61,12 +61,18 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 .fg input:focus{border-color:var(--blue)}
 .primary-btn{width:100%;background:var(--blue);color:#fff;font:600 17px Fredoka;padding:14px;border-radius:999px;border:none;cursor:pointer;box-shadow:0 4px 0 #1A4AA6;transition:opacity .15s;margin-top:4px}
 .primary-btn:active{opacity:.85}
-.primary-btn:disabled{opacity:.5;cursor:default}
+.primary-btn:disabled{opacity:.5;cursor:default;box-shadow:none}
 .auth-hint{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
 .auth-hint button{background:none;border:none;color:var(--blue);font:600 13px Fredoka;cursor:pointer;padding:0}
-.otp-inputs{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
-.otp-inputs input{width:44px;height:54px;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;font:600 24px Fredoka;color:var(--ink);text-align:center;outline:none;transition:border-color .15s;padding:0}
-.otp-inputs input:focus{border-color:var(--blue)}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:20px 0 16px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1.5px;background:var(--border)}
+.auth-divider span{font:600 11px Fredoka;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.child-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
+.child-row .fg{margin-bottom:0}
+.child-remove{width:38px;height:44px;background:none;border:1.5px solid var(--border);border-radius:10px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;padding:0;touch-action:manipulation}
+.child-remove:active{color:#EF4444;border-color:#EF4444}
+.add-child-btn{background:none;border:2px dashed var(--border);border-radius:12px;width:100%;padding:11px;font:600 14px Fredoka;color:var(--blue);cursor:pointer;transition:border-color .15s;touch-action:manipulation}
+.add-child-btn:active{opacity:.75}
 
 /* People home */
 .section-head{margin-bottom:18px}
@@ -229,34 +235,50 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     <div class="ck">cloud kids</div>
     <div class="sub">wishlist</div>
   </div>
-  <div class="auth-card">
-    <!-- Step 1: Email -->
-    <div id="auth-step-email">
-      <h2>Sign in</h2>
-      <p>Enter your email and we'll send you a one-time code — no password needed.</p>
-      <div class="fg">
-        <label>Email address</label>
-        <input id="auth-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
-      </div>
-      <button class="primary-btn" id="auth-send-btn" onclick="sendOtp()">Send Code</button>
-      <div id="auth-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
+
+  <!-- Sign In -->
+  <div class="auth-card" id="auth-signin">
+    <h2>Welcome back</h2>
+    <p>Sign in to your account.</p>
+    <div class="fg">
+      <label>Email</label>
+      <input id="si-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
     </div>
-    <!-- Step 2: OTP -->
-    <div id="auth-step-otp" style="display:none">
-      <h2>Enter code</h2>
-      <p id="auth-otp-hint">We sent a 6-digit code to <strong id="auth-otp-email"></strong></p>
-      <div class="otp-inputs" id="otp-inputs">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
-        <input type="text" inputmode="numeric" maxlength="1" pattern="[0-9]">
-      </div>
-      <button class="primary-btn" id="auth-verify-btn" onclick="verifyOtp()" style="margin-top:16px" disabled>Verify</button>
-      <div id="auth-otp-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
-      <div class="auth-hint">Wrong email? <button onclick="backToEmail()">Go back</button></div>
+    <div class="fg">
+      <label>Password</label>
+      <input id="si-password" type="password" placeholder="Password" autocomplete="current-password">
     </div>
+    <button class="primary-btn" id="si-btn" onclick="signIn()">Sign In</button>
+    <div id="si-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
+    <div class="auth-hint">New here? <button onclick="showSignUp()">Create an account</button></div>
+  </div>
+
+  <!-- Sign Up -->
+  <div class="auth-card" id="auth-signup" style="display:none">
+    <h2>Create account</h2>
+    <p>Set up your family wishlist.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="fg"><label>First Name</label><input id="su-first" type="text" placeholder="First" autocomplete="given-name"></div>
+      <div class="fg"><label>Last Name</label><input id="su-last" type="text" placeholder="Last" autocomplete="family-name"></div>
+    </div>
+    <div class="fg">
+      <label>Email</label>
+      <input id="su-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input id="su-password" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+    </div>
+    <div class="fg">
+      <label>Confirm Password</label>
+      <input id="su-confirm" type="password" placeholder="Confirm password" autocomplete="new-password">
+    </div>
+    <div class="auth-divider"><span>Your children</span></div>
+    <div id="su-children"></div>
+    <button class="add-child-btn" type="button" onclick="addChildRow()">+ Add child</button>
+    <button class="primary-btn" id="su-btn" onclick="signUp()" style="margin-top:20px">Create Account</button>
+    <div id="su-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
+    <div class="auth-hint">Already have an account? <button onclick="showSignIn()">Sign in</button></div>
   </div>
 </div>
 
@@ -484,7 +506,7 @@ let currentItems = [];
 let currentFilter = 'all';
 let editingPersonId = null;
 let editingItemId = null;
-let otpEmail = '';
+let pendingChildren = []; // set during sign-up, created after auth
 
 // ── Theme ─────────────────────────────────────────────────────────────
 function getTheme(){
@@ -526,9 +548,14 @@ async function init(){
   } else {
     showAuth();
   }
-  sb.auth.onAuthStateChange((event, session) => {
+  sb.auth.onAuthStateChange(async (event, session) => {
     if(event === 'SIGNED_IN' && session?.user && !currentUser){
       currentUser = session.user;
+      // Create people records if this is a fresh sign-up
+      if(pendingChildren.length){
+        await createPendingPeople(session.user);
+        pendingChildren = [];
+      }
       showApp();
     }
   });
@@ -537,6 +564,7 @@ async function init(){
 function showAuth(){
   document.getElementById('auth-screen').style.display = 'flex';
   document.getElementById('main-app').style.display = 'none';
+  showSignIn();
 }
 
 function showApp(){
@@ -544,83 +572,136 @@ function showApp(){
   const mainApp = document.getElementById('main-app');
   mainApp.style.display = 'flex';
   mainApp.style.flexDirection = 'column';
+  const meta = currentUser.user_metadata || {};
+  const name = [meta.first_name, meta.last_name].filter(Boolean).join(' ');
   document.getElementById('acct-email').textContent = currentUser.email || '—';
   const created = currentUser.created_at
     ? new Date(currentUser.created_at).toLocaleDateString('en-US', {month:'long', year:'numeric'})
     : '';
-  document.getElementById('acct-since').textContent = created ? `Member since ${created}` : '';
+  document.getElementById('acct-since').textContent = (name ? name + ' · ' : '') + (created ? `Member since ${created}` : '');
   switchTab('home');
 }
 
-async function sendOtp(){
-  const email = document.getElementById('auth-email').value.trim().toLowerCase();
-  if(!email || !email.includes('@')){ document.getElementById('auth-error').textContent = 'Please enter a valid email.'; return; }
-  const btn = document.getElementById('auth-send-btn');
-  btn.disabled = true; btn.textContent = 'Sending…';
-  document.getElementById('auth-error').textContent = '';
-  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  if(error){
-    btn.disabled = false; btn.textContent = 'Send Code';
-    document.getElementById('auth-error').textContent = error.message || 'Something went wrong.';
-    return;
-  }
-  otpEmail = email;
-  document.getElementById('auth-otp-email').textContent = email;
-  document.getElementById('auth-step-email').style.display = 'none';
-  document.getElementById('auth-step-otp').style.display = '';
-  btn.disabled = false; btn.textContent = 'Send Code';
-  // Focus first OTP input
-  document.querySelector('#otp-inputs input').focus();
+function showSignIn(){
+  document.getElementById('auth-signin').style.display = '';
+  document.getElementById('auth-signup').style.display = 'none';
+  document.getElementById('si-error').textContent = '';
 }
 
-function backToEmail(){
-  document.getElementById('auth-step-otp').style.display = 'none';
-  document.getElementById('auth-step-email').style.display = '';
-  document.getElementById('auth-otp-error').textContent = '';
-  document.querySelectorAll('#otp-inputs input').forEach(i => i.value = '');
+function showSignUp(){
+  document.getElementById('auth-signin').style.display = 'none';
+  document.getElementById('auth-signup').style.display = '';
+  document.getElementById('su-error').textContent = '';
+  // Add first child row if none exist
+  if(!document.querySelector('#su-children .child-row')) addChildRow();
 }
 
-// Wire OTP input navigation
-document.querySelectorAll('#otp-inputs input').forEach((input, idx, arr) => {
-  input.addEventListener('input', e => {
-    const val = e.target.value.replace(/\D/g,'');
-    e.target.value = val.slice(-1);
-    if(val && idx < arr.length - 1) arr[idx+1].focus();
-    checkOtpReady();
-  });
-  input.addEventListener('keydown', e => {
-    if(e.key === 'Backspace' && !input.value && idx > 0){ arr[idx-1].focus(); arr[idx-1].value = ''; checkOtpReady(); }
-  });
-  // Handle paste
-  input.addEventListener('paste', e => {
-    e.preventDefault();
-    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
-    arr.forEach((inp, i) => { inp.value = pasted[i] || ''; });
-    checkOtpReady();
-    if(pasted.length >= 6) document.getElementById('auth-verify-btn').focus();
-    else arr[Math.min(pasted.length, 5)].focus();
-  });
-});
-
-function checkOtpReady(){
-  const code = [...document.querySelectorAll('#otp-inputs input')].map(i => i.value).join('');
-  document.getElementById('auth-verify-btn').disabled = code.length < 6;
+// ── Children rows ──────────────────────────────────────────────────────
+function addChildRow(){
+  const container = document.getElementById('su-children');
+  const idx = container.children.length;
+  const row = document.createElement('div');
+  row.className = 'child-row';
+  row.innerHTML = `
+    <div class="fg"><label>First Name</label><input type="text" placeholder="First" autocomplete="off"></div>
+    <div class="fg"><label>Last Name</label><input type="text" placeholder="Last" autocomplete="off"></div>
+    <button type="button" class="child-remove" onclick="removeChildRow(this)" aria-label="Remove">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>`;
+  container.appendChild(row);
 }
 
-async function verifyOtp(){
-  const token = [...document.querySelectorAll('#otp-inputs input')].map(i => i.value).join('');
-  if(token.length < 6) return;
-  const btn = document.getElementById('auth-verify-btn');
-  btn.disabled = true; btn.textContent = 'Verifying…';
-  document.getElementById('auth-otp-error').textContent = '';
-  const { data, error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
-  if(error){
-    btn.disabled = false; btn.textContent = 'Verify';
-    document.getElementById('auth-otp-error').textContent = 'Invalid or expired code. Try again.';
-    return;
-  }
+function removeChildRow(btn){
+  btn.closest('.child-row').remove();
+}
+
+// ── Sign In ────────────────────────────────────────────────────────────
+async function signIn(){
+  const email = document.getElementById('si-email').value.trim().toLowerCase();
+  const password = document.getElementById('si-password').value;
+  const errEl = document.getElementById('si-error');
+  errEl.textContent = '';
+  if(!email || !password){ errEl.textContent = 'Please fill in all fields.'; return; }
+  const btn = document.getElementById('si-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false; btn.textContent = 'Sign In';
+  if(error){ errEl.textContent = error.message || 'Incorrect email or password.'; return; }
   currentUser = data.user;
   showApp();
+}
+
+// ── Sign Up ────────────────────────────────────────────────────────────
+async function signUp(){
+  const first = document.getElementById('su-first').value.trim();
+  const last = document.getElementById('su-last').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const password = document.getElementById('su-password').value;
+  const confirm = document.getElementById('su-confirm').value;
+  const errEl = document.getElementById('su-error');
+  errEl.textContent = '';
+
+  if(!first || !last || !email || !password || !confirm){
+    errEl.textContent = 'Please fill in all required fields.'; return;
+  }
+  if(password.length < 6){
+    errEl.textContent = 'Password must be at least 6 characters.'; return;
+  }
+  if(password !== confirm){
+    errEl.textContent = 'Passwords do not match.'; return;
+  }
+
+  // Collect children (optional)
+  const children = [];
+  document.querySelectorAll('#su-children .child-row').forEach(row => {
+    const inputs = row.querySelectorAll('input');
+    const cf = inputs[0].value.trim();
+    const cl = inputs[1].value.trim();
+    if(cf) children.push({ first: cf, last: cl });
+  });
+
+  const btn = document.getElementById('su-btn');
+  btn.disabled = true; btn.textContent = 'Creating account…';
+
+  const { data, error } = await sb.auth.signUp({
+    email, password,
+    options: { data: { first_name: first, last_name: last } }
+  });
+
+  if(error){
+    btn.disabled = false; btn.textContent = 'Create Account';
+    errEl.textContent = error.message || 'Something went wrong.';
+    return;
+  }
+
+  // Store children to create after auth
+  pendingChildren = [{ first, last, isSelf: true }, ...children];
+
+  if(data.session){
+    // Email confirmation disabled — we're logged in immediately
+    currentUser = data.user;
+    await createPendingPeople(currentUser);
+    pendingChildren = [];
+    btn.disabled = false; btn.textContent = 'Create Account';
+    showApp();
+  } else {
+    // Email confirmation required
+    btn.disabled = false; btn.textContent = 'Create Account';
+    errEl.style.color = '#16A34A';
+    errEl.textContent = 'Check your email to confirm your account, then sign in.';
+    setTimeout(() => { errEl.style.color = '#EF4444'; showSignIn(); }, 3500);
+  }
+}
+
+async function createPendingPeople(user){
+  if(!pendingChildren.length) return;
+  const emojiMap = { self: '🧑', child: '🧒' };
+  const rows = pendingChildren.map((c, i) => ({
+    user_id: user.id,
+    name: [c.first, c.last].filter(Boolean).join(' '),
+    emoji: c.isSelf ? emojiMap.self : emojiMap.child
+  }));
+  await sb.from('wl_people').insert(rows);
 }
 
 async function signOut(){
@@ -628,11 +709,10 @@ async function signOut(){
   currentUser = null;
   people = [];
   currentPerson = null;
+  pendingChildren = [];
+  document.getElementById('si-email').value = '';
+  document.getElementById('si-password').value = '';
   showAuth();
-  document.getElementById('auth-step-otp').style.display = 'none';
-  document.getElementById('auth-step-email').style.display = '';
-  document.getElementById('auth-email').value = '';
-  document.querySelectorAll('#otp-inputs input').forEach(i => i.value = '');
 }
 
 // ── Navigation ─────────────────────────────────────────────────────────
