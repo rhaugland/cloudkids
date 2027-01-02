@@ -236,49 +236,51 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     <div class="sub">wishlist</div>
   </div>
 
-  <!-- Sign In -->
-  <div class="auth-card" id="auth-signin">
-    <h2>Welcome back</h2>
-    <p>Sign in to your account.</p>
-    <div class="fg">
-      <label>Email</label>
-      <input id="si-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
+  <div class="auth-card">
+    <!-- Toggle -->
+    <div class="toggle-row" style="margin-bottom:24px">
+      <button class="toggle-opt on" id="auth-tab-signin" onclick="showSignIn()">Sign In</button>
+      <button class="toggle-opt" id="auth-tab-signup" onclick="showSignUp()">Sign Up</button>
     </div>
-    <div class="fg">
-      <label>Password</label>
-      <input id="si-password" type="password" placeholder="Password" autocomplete="current-password">
-    </div>
-    <button class="primary-btn" id="si-btn" onclick="signIn()">Sign In</button>
-    <div id="si-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
-    <div class="auth-hint">New here? <button onclick="showSignUp()">Create an account</button></div>
-  </div>
 
-  <!-- Sign Up -->
-  <div class="auth-card" id="auth-signup" style="display:none">
-    <h2>Create account</h2>
-    <p>Set up your family wishlist.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div class="fg"><label>First Name</label><input id="su-first" type="text" placeholder="First" autocomplete="given-name"></div>
-      <div class="fg"><label>Last Name</label><input id="su-last" type="text" placeholder="Last" autocomplete="family-name"></div>
+    <!-- Sign In fields -->
+    <div id="auth-signin">
+      <div class="fg">
+        <label>Email</label>
+        <input id="si-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input id="si-password" type="password" placeholder="Password" autocomplete="current-password">
+      </div>
+      <button class="primary-btn" id="si-btn" onclick="signIn()">Sign In</button>
+      <div id="si-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
     </div>
-    <div class="fg">
-      <label>Email</label>
-      <input id="su-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
+
+    <!-- Sign Up fields -->
+    <div id="auth-signup" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fg"><label>First Name</label><input id="su-first" type="text" placeholder="First" autocomplete="given-name"></div>
+        <div class="fg"><label>Last Name</label><input id="su-last" type="text" placeholder="Last" autocomplete="family-name"></div>
+      </div>
+      <div class="fg">
+        <label>Email</label>
+        <input id="su-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input id="su-password" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+      </div>
+      <div class="fg">
+        <label>Confirm Password</label>
+        <input id="su-confirm" type="password" placeholder="Confirm password" autocomplete="new-password">
+      </div>
+      <div class="auth-divider"><span>Your children</span></div>
+      <div id="su-children"></div>
+      <button class="add-child-btn" type="button" onclick="addChildRow()">+ Add child</button>
+      <button class="primary-btn" id="su-btn" onclick="signUp()" style="margin-top:20px">Create Account</button>
+      <div id="su-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
     </div>
-    <div class="fg">
-      <label>Password</label>
-      <input id="su-password" type="password" placeholder="At least 6 characters" autocomplete="new-password">
-    </div>
-    <div class="fg">
-      <label>Confirm Password</label>
-      <input id="su-confirm" type="password" placeholder="Confirm password" autocomplete="new-password">
-    </div>
-    <div class="auth-divider"><span>Your children</span></div>
-    <div id="su-children"></div>
-    <button class="add-child-btn" type="button" onclick="addChildRow()">+ Add child</button>
-    <button class="primary-btn" id="su-btn" onclick="signUp()" style="margin-top:20px">Create Account</button>
-    <div id="su-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
-    <div class="auth-hint">Already have an account? <button onclick="showSignIn()">Sign in</button></div>
   </div>
 </div>
 
@@ -585,14 +587,17 @@ function showApp(){
 function showSignIn(){
   document.getElementById('auth-signin').style.display = '';
   document.getElementById('auth-signup').style.display = 'none';
+  document.getElementById('auth-tab-signin').classList.add('on');
+  document.getElementById('auth-tab-signup').classList.remove('on');
   document.getElementById('si-error').textContent = '';
 }
 
 function showSignUp(){
   document.getElementById('auth-signin').style.display = 'none';
   document.getElementById('auth-signup').style.display = '';
+  document.getElementById('auth-tab-signup').classList.add('on');
+  document.getElementById('auth-tab-signin').classList.remove('on');
   document.getElementById('su-error').textContent = '';
-  // Add first child row if none exist
   if(!document.querySelector('#su-children .child-row')) addChildRow();
 }
 
