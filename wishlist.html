@@ -322,7 +322,6 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
       <div id="su-error" style="font-size:13px;color:#EF4444;text-align:center;margin-top:12px;min-height:18px"></div>
     </div>
   </div>
-  <button onclick="skipAuth()" style="background:none;border:none;color:var(--muted);font:600 13px Fredoka;margin-top:16px;cursor:pointer;padding:8px;touch-action:manipulation">Skip for now</button>
 </div>
 
 <!-- ═══════════════════════════════════════════
@@ -1030,6 +1029,7 @@ function closePersonModal(e){ if(e.target === document.getElementById('person-mo
 function closePersonModalDirect(){ document.getElementById('person-modal').classList.remove('open'); editingPersonId = null; }
 
 async function savePerson(){
+  if(!currentUser){ toast('Sign in to add family members.'); closePersonModalDirect(); return; }
   const first = document.getElementById('pm-first').value.trim();
   const last = document.getElementById('pm-last').value.trim();
   const name = [first, last].filter(Boolean).join(' ');
@@ -1182,6 +1182,7 @@ async function uploadImage(){
 }
 
 async function saveItem(){
+  if(!currentUser){ toast('Sign in to add wishlist items.'); closeItemModalDirect(); return; }
   const title = document.getElementById('im-title').value.trim();
   const url = document.getElementById('im-url').value.trim();
   const price = document.getElementById('im-price').value.trim();

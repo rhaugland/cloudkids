@@ -180,35 +180,53 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 
 <!--
   ═══════════════════════════════════════════════════════
-  SUPABASE SETUP REQUIRED FOR ADMIN ACCESS
+  SUPABASE RLS POLICIES REQUIRED
+  Run these once in the Supabase SQL Editor.
   ═══════════════════════════════════════════════════════
 
-  1. Create an admins table to control who can access this page:
+  -- 1. Tables + user-owned policies (run if not already done):
 
-  create table admins (
+  create table if not exists wl_people (
     id uuid primary key default gen_random_uuid(),
-    email text unique not null,
+    user_id uuid references auth.users not null,
+    name text not null,
+    emoji text default '',
+    role text default 'child',
     created_at timestamptz default now()
   );
-  alter table admins enable row level security;
-  create policy "admins_read_own" on admins for select using (auth.jwt()->>'email' = email);
+  alter table wl_people enable row level security;
+  create policy "user_all_people" on wl_people for all using (auth.uid() = user_id);
 
-  2. Add RLS policies so admin users can read all wishlist data:
+  create table if not exists wl_items (
+    id uuid primary key default gen_random_uuid(),
+    person_id uuid references wl_people on delete cascade not null,
+    user_id uuid references auth.users not null,
+    title text not null,
+    note text default '',
+    url text default '',
+    price text default '',
+    image_url text default '',
+    bought boolean default false,
+    created_at timestamptz default now()
+  );
+  alter table wl_items enable row level security;
+  create policy "user_all_items" on wl_items for all using (auth.uid() = user_id);
 
-  create policy "admin_read_items" on wl_items for select
-    using (exists (select 1 from admins where email = auth.jwt()->>'email'));
+  -- 2. Allow the admin page (unauthenticated / anon) to read all data:
 
-  create policy "admin_update_items" on wl_items for update
-    using (exists (select 1 from admins where email = auth.jwt()->>'email'));
+  create policy "anon_read_people" on wl_people
+    for select to anon using (true);
 
-  create policy "admin_read_people" on wl_people for select
-    using (exists (select 1 from admins where email = auth.jwt()->>'email'));
+  create policy "anon_read_items" on wl_items
+    for select to anon using (true);
 
-  3. Add your team members as admins:
+  -- 3. Allow the admin page to mark items as fulfilled:
 
-  insert into admins(email) values
-    ('team@cloudkids.com'),
-    ('ops@cloudkids.com');
+  create policy "anon_update_items" on wl_items
+    for update to anon using (true) with check (true);
+
+  -- 4. Storage bucket (if not done):
+  --    Dashboard → Storage → New bucket → name: wl-images → Public: on
 
   ═══════════════════════════════════════════════════════
 -->
