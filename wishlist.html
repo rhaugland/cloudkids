@@ -154,12 +154,24 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 
 /* Account tab */
 .account-card{background:var(--soft);border-radius:20px;padding:20px;margin-bottom:14px}
-.account-card h3{font:600 16px Fredoka;margin-bottom:14px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-size:12px}
-.account-email{font:600 17px Fredoka;margin-bottom:4px}
-.account-since{font-size:13px;color:var(--muted)}
-.danger-btn{width:100%;background:transparent;color:#EF4444;font:600 16px Fredoka;padding:13px;border-radius:999px;border:2px solid #EF4444;cursor:pointer;margin-top:8px;transition:opacity .15s}
+.account-card h3{font:600 12px Fredoka;margin-bottom:14px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.danger-btn{width:100%;background:transparent;color:#EF4444;font:600 16px Fredoka;padding:13px;border-radius:999px;border:2px solid #EF4444;cursor:pointer;margin-top:8px;transition:opacity .15s;touch-action:manipulation}
 .danger-btn:active{opacity:.75}
 .sec-lbl{font:600 12px Fredoka;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:20px 0 10px}
+/* Profile */
+.profile-av{width:72px;height:72px;border-radius:50%;background:var(--blue);color:#fff;font:600 26px Modak;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.profile-name{font:600 22px Fredoka;text-align:center;margin-bottom:4px}
+.profile-email{font-size:14px;color:var(--muted);text-align:center}
+/* Family list */
+.family-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg);border-radius:12px;margin-bottom:8px;border:1.5px solid var(--border)}
+.family-av{width:38px;height:38px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;font:600 14px Fredoka;color:var(--blue);flex-shrink:0;border:1.5px solid rgba(47,123,246,.2)}
+.family-info{flex:1;min-width:0}
+.family-name{font:600 15px Fredoka;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.family-role-lbl{font-size:12px;color:var(--muted);text-transform:capitalize}
+.family-remove{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px;touch-action:manipulation;display:flex;align-items:center}
+.family-remove:active{color:#EF4444}
+.add-family-btn{width:100%;background:none;border:2px dashed var(--border);border-radius:14px;padding:12px;font:600 14px Fredoka;color:var(--blue);cursor:pointer;margin-top:4px;touch-action:manipulation;transition:border-color .15s}
+.add-family-btn:active{opacity:.75}
 
 /* Modals */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -297,7 +309,13 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
         <label>Confirm Password</label>
         <input id="su-confirm" type="password" placeholder="Confirm password" autocomplete="new-password">
       </div>
-      <div class="auth-divider"><span>Your children</span></div>
+      <div class="auth-divider"><span>Spouse / partner</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="fg"><label>First Name</label><input id="su-spouse-first" type="text" placeholder="First" autocomplete="off"></div>
+        <div class="fg"><label>Last Name</label><input id="su-spouse-last" type="text" placeholder="Last" autocomplete="off"></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:-6px;margin-bottom:4px">Optional — leave blank to skip</p>
+      <div class="auth-divider"><span>Children</span></div>
       <div id="su-children"></div>
       <button class="add-child-btn" type="button" onclick="addChildRow()">+ Add child</button>
       <button class="primary-btn" id="su-btn" onclick="signUp()" style="margin-top:20px">Create Account</button>
@@ -359,18 +377,36 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 
     <!-- ACCOUNT TAB -->
     <div id="tab-account" class="screen" style="display:none">
-      <div class="section-head">
-        <h2>Account</h2>
+      <!-- Profile -->
+      <div class="account-card" style="text-align:center;padding:24px 20px">
+        <div class="profile-av" id="acct-avatar">?</div>
+        <div class="profile-name" id="acct-name">—</div>
+        <div class="profile-email" id="acct-email">—</div>
       </div>
+
+      <!-- Family members -->
+      <div class="sec-lbl">Family members</div>
       <div class="account-card">
-        <h3>Signed in as</h3>
-        <div class="account-email" id="acct-email">—</div>
-        <div class="account-since" id="acct-since"></div>
+        <div id="acct-family-list"></div>
+        <button class="add-family-btn" onclick="openAddPerson()">+ Add family member</button>
       </div>
-      <div class="sec-lbl">Your wishlists</div>
+
+      <!-- Change password -->
+      <div class="sec-lbl">Security</div>
       <div class="account-card">
-        <p style="font-size:14px;color:var(--muted);line-height:1.5">Manage your people and their wishlists from the <strong style="color:var(--ink)">Wishlists</strong> tab. Tap any item to mark it as got.</p>
+        <h3>Change Password</h3>
+        <div class="fg">
+          <label>New Password</label>
+          <input id="pw-new" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <label>Confirm New Password</label>
+          <input id="pw-confirm" type="password" placeholder="Confirm password" autocomplete="new-password">
+        </div>
+        <button class="primary-btn" onclick="changePassword()" id="pw-btn" style="margin-top:14px">Update Password</button>
+        <div id="pw-msg" style="font-size:13px;text-align:center;margin-top:10px;min-height:18px"></div>
       </div>
+
       <button class="danger-btn" onclick="signOut()">Sign Out</button>
     </div>
 
@@ -418,26 +454,18 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
 <div class="modal-overlay" id="person-modal" onclick="closePersonModal(event)">
   <div class="modal" onclick="event.stopPropagation()">
     <div class="modal-drag"></div>
-    <h3 id="person-modal-title">Add person</h3>
-    <p class="sub" id="person-modal-sub">Create a wishlist for a child or yourself.</p>
+    <h3 id="person-modal-title">Add family member</h3>
+    <p class="sub" id="person-modal-sub">They'll get their own wishlist.</p>
     <div class="fg">
-      <label>Name</label>
-      <input id="pm-name" type="text" placeholder="e.g. Emma, Dad, Mom…" autocomplete="off">
-    </div>
-    <div class="fg">
-      <label>Emoji</label>
-      <div class="emoji-picker" id="emoji-picker">
-        <button class="emoji-opt sel" data-emoji="🎁" onclick="selectEmoji(this)">🎁</button>
-        <button class="emoji-opt" data-emoji="👦" onclick="selectEmoji(this)">👦</button>
-        <button class="emoji-opt" data-emoji="👧" onclick="selectEmoji(this)">👧</button>
-        <button class="emoji-opt" data-emoji="🧒" onclick="selectEmoji(this)">🧒</button>
-        <button class="emoji-opt" data-emoji="👶" onclick="selectEmoji(this)">👶</button>
-        <button class="emoji-opt" data-emoji="👨" onclick="selectEmoji(this)">👨</button>
-        <button class="emoji-opt" data-emoji="👩" onclick="selectEmoji(this)">👩</button>
-        <button class="emoji-opt" data-emoji="🧑" onclick="selectEmoji(this)">🧑</button>
-        <button class="emoji-opt" data-emoji="⭐" onclick="selectEmoji(this)">⭐</button>
-        <button class="emoji-opt" data-emoji="🐣" onclick="selectEmoji(this)">🐣</button>
+      <label>Role</label>
+      <div class="toggle-row" id="pm-role-toggle">
+        <button class="toggle-opt on" id="pm-role-spouse" onclick="selectPersonRole('spouse')">Spouse</button>
+        <button class="toggle-opt" id="pm-role-child" onclick="selectPersonRole('child')">Child</button>
       </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="fg"><label>First Name</label><input id="pm-first" type="text" placeholder="First" autocomplete="off"></div>
+      <div class="fg"><label>Last Name</label><input id="pm-last" type="text" placeholder="Last" autocomplete="off"></div>
     </div>
     <div class="modal-btns">
       <button class="modal-cancel" onclick="closePersonModalDirect()">Cancel</button>
@@ -507,7 +535,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-
     id uuid primary key default gen_random_uuid(),
     user_id uuid references auth.users not null,
     name text not null,
-    emoji text default '🎁',
+    emoji text default '🧒',
+    role text default 'child',  -- 'self' | 'spouse' | 'child'
     created_at timestamptz default now()
   );
   alter table wl_people enable row level security;
@@ -615,14 +644,14 @@ function showApp(){
   if(currentUser){
     const meta = currentUser.user_metadata || {};
     const name = [meta.first_name, meta.last_name].filter(Boolean).join(' ');
+    const initials = [meta.first_name?.[0], meta.last_name?.[0]].filter(Boolean).join('').toUpperCase() || '?';
+    document.getElementById('acct-avatar').textContent = initials;
+    document.getElementById('acct-name').textContent = name || '—';
     document.getElementById('acct-email').textContent = currentUser.email || '—';
-    const created = currentUser.created_at
-      ? new Date(currentUser.created_at).toLocaleDateString('en-US', {month:'long', year:'numeric'})
-      : '';
-    document.getElementById('acct-since').textContent = (name ? name + ' · ' : '') + (created ? `Member since ${created}` : '');
   } else {
-    document.getElementById('acct-email').textContent = 'Guest (not signed in)';
-    document.getElementById('acct-since').textContent = '';
+    document.getElementById('acct-avatar').textContent = '?';
+    document.getElementById('acct-name').textContent = 'Guest';
+    document.getElementById('acct-email').textContent = 'Not signed in';
   }
   switchTab('home');
 }
@@ -703,6 +732,10 @@ async function signUp(){
     errEl.textContent = 'Passwords do not match.'; return;
   }
 
+  // Collect spouse (optional)
+  const spouseFirst = document.getElementById('su-spouse-first').value.trim();
+  const spouseLast = document.getElementById('su-spouse-last').value.trim();
+
   // Collect children (optional)
   const children = [];
   document.querySelectorAll('#su-children .child-row').forEach(row => {
@@ -726,8 +759,12 @@ async function signUp(){
     return;
   }
 
-  // Store children to create after auth
-  pendingChildren = [{ first, last, isSelf: true }, ...children];
+  // Store family to create after auth
+  pendingChildren = [
+    { first, last, role: 'self' },
+    ...(spouseFirst ? [{ first: spouseFirst, last: spouseLast, role: 'spouse' }] : []),
+    ...children.map(c => ({ ...c, role: 'child' }))
+  ];
 
   if(data.session){
     // Email confirmation disabled — we're logged in immediately
@@ -747,13 +784,17 @@ async function signUp(){
 
 async function createPendingPeople(user){
   if(!pendingChildren.length) return;
-  const emojiMap = { self: '🧑', child: '🧒' };
-  const rows = pendingChildren.map((c, i) => ({
+  const rows = pendingChildren.map(c => ({
     user_id: user.id,
     name: [c.first, c.last].filter(Boolean).join(' '),
-    emoji: c.isSelf ? emojiMap.self : emojiMap.child
+    emoji: roleEmoji(c.role),
+    role: c.role || 'child'
   }));
   await sb.from('wl_people').insert(rows);
+}
+
+function roleEmoji(role){
+  return role === 'self' ? '🧑' : role === 'spouse' ? '💑' : '🧒';
 }
 
 async function signOut(){
@@ -781,6 +822,7 @@ function switchTab(tab){
   document.getElementById('fab-add-person').style.display = tab === 'home' ? 'flex' : 'none';
   document.getElementById('fab-add-item').style.display = 'none';
   if(tab === 'home') loadPeople();
+  if(tab === 'account') loadFamilyMembers();
 }
 
 // ── People ─────────────────────────────────────────────────────────────
@@ -943,61 +985,72 @@ async function toggleBought(e, itemId){
 }
 
 // ── Add / Edit Person ───────────────────────────────────────────────────
-let selectedEmoji = '🎁';
+let selectedPersonRole = 'child';
+
+function selectPersonRole(role){
+  selectedPersonRole = role;
+  document.getElementById('pm-role-spouse').classList.toggle('on', role === 'spouse');
+  document.getElementById('pm-role-child').classList.toggle('on', role === 'child');
+}
 
 function openAddPerson(){
   editingPersonId = null;
-  selectedEmoji = '🎁';
-  document.getElementById('pm-name').value = '';
-  document.getElementById('person-modal-title').textContent = 'Add person';
-  document.getElementById('person-modal-sub').textContent = 'Create a wishlist for a child or yourself.';
-  document.getElementById('pm-submit').textContent = 'Add Person';
+  selectedPersonRole = 'child';
+  document.getElementById('pm-first').value = '';
+  document.getElementById('pm-last').value = '';
+  document.getElementById('pm-role-toggle').style.display = 'flex';
+  selectPersonRole('child');
+  document.getElementById('person-modal-title').textContent = 'Add family member';
+  document.getElementById('person-modal-sub').textContent = 'They\'ll get their own wishlist.';
+  document.getElementById('pm-submit').textContent = 'Add';
   document.getElementById('pm-delete').style.display = 'none';
-  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.toggle('sel', b.dataset.emoji === '🎁'));
   document.getElementById('person-modal').classList.add('open');
-  setTimeout(() => document.getElementById('pm-name').focus(), 350);
+  setTimeout(() => document.getElementById('pm-first').focus(), 350);
 }
 
 function openEditPerson(personId){
   const p = people.find(x => x.id === personId);
   if(!p) return;
   editingPersonId = personId;
-  selectedEmoji = p.emoji;
-  document.getElementById('pm-name').value = p.name;
-  document.getElementById('person-modal-title').textContent = 'Edit person';
-  document.getElementById('person-modal-sub').textContent = 'Update name or emoji.';
+  selectedPersonRole = p.role || 'child';
+  const nameParts = p.name.split(' ');
+  document.getElementById('pm-first').value = nameParts[0] || '';
+  document.getElementById('pm-last').value = nameParts.slice(1).join(' ') || '';
+  document.getElementById('pm-role-toggle').style.display = p.role === 'self' ? 'none' : 'flex';
+  selectPersonRole(selectedPersonRole);
+  document.getElementById('person-modal-title').textContent = 'Edit family member';
+  document.getElementById('person-modal-sub').textContent = 'Update their info.';
   document.getElementById('pm-submit').textContent = 'Save';
-  document.getElementById('pm-delete').style.display = 'block';
-  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.toggle('sel', b.dataset.emoji === p.emoji));
+  document.getElementById('pm-delete').style.display = p.role === 'self' ? 'none' : 'block';
   document.getElementById('person-modal').classList.add('open');
-}
-
-function selectEmoji(btn){
-  selectedEmoji = btn.dataset.emoji;
-  document.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('sel'));
-  btn.classList.add('sel');
 }
 
 function closePersonModal(e){ if(e.target === document.getElementById('person-modal')) closePersonModalDirect(); }
 function closePersonModalDirect(){ document.getElementById('person-modal').classList.remove('open'); editingPersonId = null; }
 
 async function savePerson(){
-  const name = document.getElementById('pm-name').value.trim();
-  if(!name){ toast('Please enter a name.'); return; }
+  const first = document.getElementById('pm-first').value.trim();
+  const last = document.getElementById('pm-last').value.trim();
+  const name = [first, last].filter(Boolean).join(' ');
+  if(!first){ toast('Please enter a first name.'); return; }
   const btn = document.getElementById('pm-submit');
   btn.disabled = true; btn.textContent = editingPersonId ? 'Saving…' : 'Adding…';
   if(editingPersonId){
-    const { error } = await sb.from('wl_people').update({name, emoji: selectedEmoji}).eq('id', editingPersonId);
+    const p = people.find(x => x.id === editingPersonId);
+    const role = p?.role === 'self' ? 'self' : selectedPersonRole;
+    const { error } = await sb.from('wl_people').update({name, emoji: roleEmoji(role), role}).eq('id', editingPersonId);
     if(error){ btn.disabled = false; btn.textContent = 'Save'; toast('Error saving. Try again.'); return; }
     toast('Updated!');
   } else {
-    const { error } = await sb.from('wl_people').insert({user_id: currentUser.id, name, emoji: selectedEmoji});
-    if(error){ btn.disabled = false; btn.textContent = 'Add Person'; toast('Error adding. Try again.'); return; }
-    toast(`${name}'s wishlist created 🎉`);
+    const role = selectedPersonRole;
+    const { error } = await sb.from('wl_people').insert({user_id: currentUser.id, name, emoji: roleEmoji(role), role});
+    if(error){ btn.disabled = false; btn.textContent = 'Add'; toast('Error adding. Try again.'); return; }
+    toast(`${first}'s wishlist created!`);
   }
   btn.disabled = false;
   closePersonModalDirect();
   await loadPeople();
+  if(activeTab === 'account') loadFamilyMembers();
 }
 
 async function deletePerson(){
@@ -1199,6 +1252,70 @@ document.getElementById('people-grid').addEventListener('touchstart', e => {
 }, {passive:true});
 document.getElementById('people-grid').addEventListener('touchend', () => clearTimeout(pressTimer), {passive:true});
 document.getElementById('people-grid').addEventListener('touchmove', () => clearTimeout(pressTimer), {passive:true});
+
+// ── Family (account tab) ───────────────────────────────────────────────
+async function loadFamilyMembers(){
+  if(!currentUser) return;
+  const { data } = await sb.from('wl_people')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at');
+  people = data || [];
+  renderFamilyMembers(people);
+}
+
+function renderFamilyMembers(members){
+  const el = document.getElementById('acct-family-list');
+  if(!members.length){
+    el.innerHTML = '<p style="font-size:14px;color:var(--muted);margin-bottom:12px">No family members added yet.</p>';
+    return;
+  }
+  el.innerHTML = members.map(p => {
+    const initials = p.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    const roleLabel = p.role === 'self' ? 'You' : p.role === 'spouse' ? 'Spouse' : 'Child';
+    const canRemove = p.role !== 'self';
+    return `<div class="family-row">
+      <div class="family-av">${initials}</div>
+      <div class="family-info">
+        <div class="family-name">${escH(p.name)}</div>
+        <div class="family-role-lbl">${roleLabel}</div>
+      </div>
+      ${canRemove ? `<button class="family-remove" onclick="removeFamilyMember('${escH(p.id)}','${escH(p.name)}')" aria-label="Remove">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function removeFamilyMember(id, name){
+  if(!confirm(`Remove ${name} and their wishlist?`)) return;
+  const { error } = await sb.from('wl_people').delete().eq('id', id);
+  if(error){ toast('Error removing. Try again.'); return; }
+  toast(`${name} removed.`);
+  await loadFamilyMembers();
+  await loadPeople();
+}
+
+// ── Change Password ─────────────────────────────────────────────────────
+async function changePassword(){
+  const pw = document.getElementById('pw-new').value;
+  const cf = document.getElementById('pw-confirm').value;
+  const msg = document.getElementById('pw-msg');
+  const btn = document.getElementById('pw-btn');
+  msg.style.color = '#EF4444';
+  if(!pw || !cf){ msg.textContent = 'Please fill in both fields.'; return; }
+  if(pw.length < 6){ msg.textContent = 'Password must be at least 6 characters.'; return; }
+  if(pw !== cf){ msg.textContent = 'Passwords do not match.'; return; }
+  btn.disabled = true; btn.textContent = 'Updating…';
+  const { error } = await sb.auth.updateUser({ password: pw });
+  btn.disabled = false; btn.textContent = 'Update Password';
+  if(error){ msg.textContent = error.message || 'Error updating password.'; return; }
+  msg.style.color = '#16A34A';
+  msg.textContent = 'Password updated!';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-confirm').value = '';
+  setTimeout(() => msg.textContent = '', 3000);
+}
 
 // ── Boot ───────────────────────────────────────────────────────────────
 init();
