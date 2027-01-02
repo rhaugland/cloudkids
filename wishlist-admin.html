@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Kids · Wishlist Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --sky:#CFE8FF;
+  --bg:#F8FAFF;
+  --ink:#14213D;
+  --soft:#F2F7FF;
+  --blue:#2F7BF6;
+  --deep:#1A4AA6;
+  --cloud:#FFFFFF;
+  --border:#DCE9FF;
+  --muted:#7A95C0;
+  --green:#16A34A;
+  --green-bg:#D1FAE5;
+  --red:#EF4444;
+  --red-bg:#FEE2E2;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;min-height:100vh}
+
+/* ── Layout ── */
+.page{max-width:1100px;margin:0 auto;padding:0 24px 60px}
+
+/* ── Header ── */
+.site-hdr{background:var(--sky);border-bottom:2px solid rgba(47,123,246,.2);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.site-hdr-left{display:flex;flex-direction:column}
+.ck{font-family:Modak,sans-serif;font-size:28px;letter-spacing:2px;color:#14213D;-webkit-text-stroke:2px #2F7BF6;paint-order:stroke fill;line-height:1}
+.ck-sub{font:600 10px Fredoka;letter-spacing:4px;text-transform:uppercase;color:var(--deep);opacity:.65;padding-left:1px}
+.signout-btn{background:none;border:1.5px solid var(--border);border-radius:999px;padding:8px 18px;font:600 13px Fredoka;color:var(--muted);cursor:pointer;transition:all .15s}
+.signout-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* ── Auth ── */
+#auth-wrap{min-height:calc(100vh - 72px);display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.auth-card{background:var(--cloud);border:1.5px solid var(--border);border-radius:24px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 8px 40px rgba(47,123,246,.1)}
+.auth-card h2{font:600 24px Fredoka;margin-bottom:4px}
+.auth-card p{font-size:14px;color:var(--muted);margin-bottom:24px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font:600 12px Fredoka;color:var(--muted);letter-spacing:.3px;margin-bottom:5px}
+.fg input{width:100%;background:var(--soft);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font:16px Fredoka;color:var(--ink);outline:none;transition:border-color .15s}
+.fg input:focus{border-color:var(--blue)}
+.primary-btn{width:100%;background:var(--blue);color:#fff;font:600 17px Fredoka;padding:14px;border-radius:999px;border:none;cursor:pointer;box-shadow:0 4px 0 #1A4AA6;transition:opacity .15s}
+.primary-btn:hover{opacity:.9}
+.primary-btn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.auth-error{font-size:13px;color:var(--red);text-align:center;margin-top:12px;min-height:18px}
+.access-note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+
+/* ── Dashboard ── */
+#dashboard{display:none}
+.dash-hdr{padding:32px 0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.dash-hdr h1{font:600 28px Fredoka}
+.dash-hdr p{font-size:14px;color:var(--muted);margin-top:2px}
+.stats-row{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.stat-card{background:var(--cloud);border:1.5px solid var(--border);border-radius:16px;padding:16px 20px;flex:1;min-width:120px}
+.stat-card .n{font:600 28px Fredoka;color:var(--blue)}
+.stat-card .l{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* ── Filters ── */
+.filters{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.filter-chip{padding:8px 16px;border-radius:999px;background:var(--soft);border:1.5px solid var(--border);font:600 13px Fredoka;color:var(--muted);cursor:pointer;transition:all .15s}
+.filter-chip:hover{border-color:var(--blue);color:var(--blue)}
+.filter-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search-input{width:100%;background:var(--cloud);border:1.5px solid var(--border);border-radius:999px;padding:9px 14px 9px 36px;font:14px Fredoka;color:var(--ink);outline:none;transition:border-color .15s}
+.search-input:focus{border-color:var(--blue)}
+
+/* ── Cards grid ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.item-card{background:var(--cloud);border:1.5px solid var(--border);border-radius:20px;overflow:hidden;cursor:pointer;transition:box-shadow .15s,transform .15s;display:flex;flex-direction:column}
+.item-card:hover{box-shadow:0 8px 32px rgba(47,123,246,.12);transform:translateY(-2px)}
+.item-card-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--soft)}
+.item-card-img-placeholder{width:100%;aspect-ratio:16/9;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--border)}
+.item-card-body{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column;gap:8px}
+.item-card-title{font:600 17px Fredoka;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item-card-meta{display:flex;flex-direction:column;gap:4px}
+.item-card-meta-row{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.item-card-meta-row svg{flex-shrink:0;opacity:.6}
+.item-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
+.item-price{font:600 18px Fredoka;color:var(--blue)}
+.status-badge{font:600 11px Fredoka;padding:3px 10px;border-radius:999px}
+.status-badge.fulfilled{background:var(--green-bg);color:var(--green)}
+.status-badge.pending{background:var(--soft);color:var(--muted);border:1px solid var(--border)}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:64px 20px;color:var(--muted)}
+.empty h3{font:600 20px Fredoka;margin-bottom:8px;color:var(--ink)}
+.empty p{font-size:14px}
+
+/* ── Detail panel (slide-over) ── */
+.overlay{position:fixed;inset:0;background:rgba(14,20,50,.45);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.open{opacity:1;pointer-events:all}
+.detail-panel{position:fixed;top:0;right:0;bottom:0;width:100%;max-width:520px;background:var(--cloud);box-shadow:-8px 0 40px rgba(14,20,50,.15);z-index:101;overflow-y:auto;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.detail-panel.open{transform:translateX(0)}
+.detail-panel-hdr{padding:20px 24px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;position:sticky;top:0;background:var(--cloud);z-index:1}
+.panel-close{background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;border-radius:8px;display:flex;transition:color .15s}
+.panel-close:hover{color:var(--ink)}
+.detail-panel-hdr h2{font:600 20px Fredoka;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail-panel-body{padding:24px;flex:1}
+.detail-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:20px;display:block}
+.detail-img-ph{width:100%;aspect-ratio:16/9;background:var(--soft);border-radius:14px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;color:var(--border)}
+.detail-sec{margin-bottom:20px}
+.detail-sec-label{font:600 11px Fredoka;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.detail-field{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.detail-field:last-child{border-bottom:none}
+.detail-field-label{font:600 13px Fredoka;color:var(--muted);min-width:90px;padding-top:1px}
+.detail-field-value{font-size:15px;color:var(--ink);flex:1;min-width:0;word-break:break-word;line-height:1.5}
+.detail-field-value a{color:var(--blue);font-weight:600;text-decoration:none;word-break:break-all}
+.detail-field-value a:hover{text-decoration:underline}
+.fulfill-btn{width:100%;padding:14px;border-radius:999px;border:none;font:600 17px Fredoka;cursor:pointer;transition:all .15s;margin-top:4px}
+.fulfill-btn.pending{background:var(--blue);color:#fff;box-shadow:0 4px 0 #1A4AA6}
+.fulfill-btn.pending:hover{opacity:.9}
+.fulfill-btn.fulfilled{background:var(--green-bg);color:var(--green);border:1.5px solid var(--green)}
+.fulfill-btn.fulfilled:hover{background:#BBF7D0}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(10px);background:#14213D;color:#fff;padding:10px 24px;border-radius:999px;font:600 14px Fredoka;z-index:999;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Spinner ── */
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:48px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header class="site-hdr">
+  <div class="site-hdr-left">
+    <div class="ck">cloud kids</div>
+    <div class="ck-sub">wishlist admin</div>
+  </div>
+  <button class="signout-btn" id="signout-btn" onclick="signOut()" style="display:none">Sign Out</button>
+</header>
+
+<!-- ── Auth ── -->
+<div id="auth-wrap">
+  <div class="auth-card">
+    <h2>Admin Sign In</h2>
+    <p>For CloudKids team members only.</p>
+    <div class="fg">
+      <label>Email</label>
+      <input id="a-email" type="email" placeholder="you@cloudkids.com" inputmode="email" autocomplete="email">
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <input id="a-password" type="password" placeholder="Password" autocomplete="current-password">
+    </div>
+    <button class="primary-btn" id="a-btn" onclick="adminSignIn()">Sign In</button>
+    <div class="auth-error" id="a-error"></div>
+    <p class="access-note">Need access? Contact your CloudKids admin to get an account set up.</p>
+  </div>
+</div>
+
+<!-- ── Dashboard ── -->
+<div id="dashboard">
+  <div class="page">
+    <div class="dash-hdr">
+      <div>
+        <h1>Wishlist Items</h1>
+        <p id="dash-sub">Loading…</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="n" id="stat-total">—</div><div class="l">Total Items</div></div>
+      <div class="stat-card"><div class="n" id="stat-pending">—</div><div class="l">Pending</div></div>
+      <div class="stat-card"><div class="n" id="stat-fulfilled">—</div><div class="l">Fulfilled</div></div>
+    </div>
+
+    <div class="filters">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="search-input" type="text" placeholder="Search items, names…" oninput="applyFilters()">
+      </div>
+      <button class="filter-chip on" id="fc-all" onclick="setStatusFilter('all')">All</button>
+      <button class="filter-chip" id="fc-pending" onclick="setStatusFilter('pending')">Pending</button>
+      <button class="filter-chip" id="fc-fulfilled" onclick="setStatusFilter('fulfilled')">Fulfilled</button>
+    </div>
+
+    <div class="cards-grid" id="cards-grid">
+      <div class="spinner"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Detail slide-over ── -->
+<div class="overlay" id="overlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detail-panel">
+  <div class="detail-panel-hdr">
+    <button class="panel-close" onclick="closeDetail()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <h2 id="panel-title">Item Detail</h2>
+  </div>
+  <div class="detail-panel-body" id="panel-body"></div>
+</div>
+
+<div id="toast"></div>
+
+<!--
+  ═══════════════════════════════════════════════════════
+  SUPABASE SETUP REQUIRED FOR ADMIN ACCESS
+  ═══════════════════════════════════════════════════════
+
+  1. Create an admins table to control who can access this page:
+
+  create table admins (
+    id uuid primary key default gen_random_uuid(),
+    email text unique not null,
+    created_at timestamptz default now()
+  );
+  alter table admins enable row level security;
+  create policy "admins_read_own" on admins for select using (auth.jwt()->>'email' = email);
+
+  2. Add RLS policies so admin users can read all wishlist data:
+
+  create policy "admin_read_items" on wl_items for select
+    using (exists (select 1 from admins where email = auth.jwt()->>'email'));
+
+  create policy "admin_update_items" on wl_items for update
+    using (exists (select 1 from admins where email = auth.jwt()->>'email'));
+
+  create policy "admin_read_people" on wl_people for select
+    using (exists (select 1 from admins where email = auth.jwt()->>'email'));
+
+  3. Add your team members as admins:
+
+  insert into admins(email) values
+    ('team@cloudkids.com'),
+    ('ops@cloudkids.com');
+
+  ═══════════════════════════════════════════════════════
+-->
+
+<script>
+const SUPABASE_URL = 'https://mtzdxmlzjmitghwoarxj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_NOHl8QLMRb0ksMoQv3TdkA_SGOES5bT';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentAdmin = null;
+let allItems = [];
+let statusFilter = 'all';
+let openItemId = null;
+
+// ── Toast ──────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Auth ───────────────────────────────────────────────────────────────
+async function init(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(session?.user){
+    const isAdmin = await checkAdminAccess(session.user.email);
+    if(isAdmin){ currentAdmin = session.user; showDashboard(); }
+    else { await sb.auth.signOut(); showAuth('You do not have admin access.'); }
+  } else {
+    showAuth();
+  }
+}
+
+async function checkAdminAccess(email){
+  const { data } = await sb.from('admins').select('email').eq('email', email).single();
+  return !!data;
+}
+
+function showAuth(errMsg = ''){
+  document.getElementById('auth-wrap').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('signout-btn').style.display = 'none';
+  if(errMsg) document.getElementById('a-error').textContent = errMsg;
+}
+
+async function adminSignIn(){
+  const email = document.getElementById('a-email').value.trim().toLowerCase();
+  const password = document.getElementById('a-password').value;
+  const errEl = document.getElementById('a-error');
+  errEl.textContent = '';
+  if(!email || !password){ errEl.textContent = 'Please fill in all fields.'; return; }
+  const btn = document.getElementById('a-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if(error){ btn.disabled = false; btn.textContent = 'Sign In'; errEl.textContent = 'Incorrect email or password.'; return; }
+  const isAdmin = await checkAdminAccess(data.user.email);
+  if(!isAdmin){
+    await sb.auth.signOut();
+    btn.disabled = false; btn.textContent = 'Sign In';
+    errEl.textContent = 'You do not have admin access.';
+    return;
+  }
+  currentAdmin = data.user;
+  btn.disabled = false; btn.textContent = 'Sign In';
+  showDashboard();
+}
+
+async function signOut(){
+  await sb.auth.signOut();
+  currentAdmin = null; allItems = [];
+  document.getElementById('a-email').value = '';
+  document.getElementById('a-password').value = '';
+  showAuth();
+}
+
+function showDashboard(){
+  document.getElementById('auth-wrap').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  document.getElementById('signout-btn').style.display = 'block';
+  loadItems();
+}
+
+// ── Data ───────────────────────────────────────────────────────────────
+async function loadItems(){
+  const { data, error } = await sb
+    .from('wl_items')
+    .select(`
+      id, title, price, url, note, image_url, bought, created_at,
+      wl_people ( name, role, user_id ),
+      user_id
+    `)
+    .order('created_at', { ascending: false });
+
+  if(error){ console.error(error); document.getElementById('cards-grid').innerHTML = '<p style="color:var(--muted);padding:20px">Error loading items. Check admin policies are set up.</p>'; return; }
+
+  // Fetch submitter names (user metadata via profiles — fallback to email)
+  const userIds = [...new Set((data||[]).map(i => i.user_id).filter(Boolean))];
+  const submitterMap = {};
+  if(userIds.length){
+    // Try to get names from wl_people where role = 'self'
+    const { data: selfPeople } = await sb
+      .from('wl_people')
+      .select('user_id, name')
+      .eq('role', 'self')
+      .in('user_id', userIds);
+    (selfPeople||[]).forEach(p => { submitterMap[p.user_id] = p.name; });
+  }
+
+  allItems = (data||[]).map(item => ({
+    ...item,
+    submitterName: submitterMap[item.user_id] || 'Unknown'
+  }));
+
+  updateStats();
+  applyFilters();
+  document.getElementById('dash-sub').textContent = `${allItems.length} item${allItems.length !== 1 ? 's' : ''} across all families`;
+}
+
+function updateStats(){
+  const total = allItems.length;
+  const fulfilled = allItems.filter(i => i.bought).length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-pending').textContent = total - fulfilled;
+  document.getElementById('stat-fulfilled').textContent = fulfilled;
+}
+
+// ── Filters ────────────────────────────────────────────────────────────
+function setStatusFilter(f){
+  statusFilter = f;
+  ['all','pending','fulfilled'].forEach(id =>
+    document.getElementById('fc-'+id).classList.toggle('on', id === f));
+  applyFilters();
+}
+
+function applyFilters(){
+  const q = document.getElementById('search-input').value.toLowerCase();
+  let filtered = allItems;
+  if(statusFilter === 'pending') filtered = filtered.filter(i => !i.bought);
+  if(statusFilter === 'fulfilled') filtered = filtered.filter(i => i.bought);
+  if(q) filtered = filtered.filter(i =>
+    i.title?.toLowerCase().includes(q) ||
+    i.wl_people?.name?.toLowerCase().includes(q) ||
+    i.submitterName?.toLowerCase().includes(q)
+  );
+  renderCards(filtered);
+}
+
+// ── Render cards ───────────────────────────────────────────────────────
+function renderCards(items){
+  const grid = document.getElementById('cards-grid');
+  if(!items.length){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <h3>No items found</h3>
+      <p>Try adjusting your search or filter.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(item => {
+    const forName = item.wl_people?.name || '—';
+    const imgHtml = item.image_url
+      ? `<img class="item-card-img" src="${escH(item.image_url)}" alt="${escH(item.title)}" loading="lazy">`
+      : `<div class="item-card-img-placeholder">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>`;
+    const badge = item.bought
+      ? `<span class="status-badge fulfilled">Fulfilled</span>`
+      : `<span class="status-badge pending">Pending</span>`;
+
+    return `<div class="item-card" onclick="openDetail('${escH(item.id)}')">
+      ${imgHtml}
+      <div class="item-card-body">
+        <div class="item-card-title">${escH(item.title)}</div>
+        <div class="item-card-meta">
+          <div class="item-card-meta-row">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            For <strong>${escH(forName)}</strong>
+          </div>
+          <div class="item-card-meta-row">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            Submitted by <strong>${escH(item.submitterName)}</strong>
+          </div>
+        </div>
+        <div class="item-card-footer">
+          <span class="item-price">${item.price ? escH(item.price) : '—'}</span>
+          ${badge}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Detail panel ───────────────────────────────────────────────────────
+function openDetail(itemId){
+  const item = allItems.find(i => i.id === itemId);
+  if(!item) return;
+  openItemId = itemId;
+
+  const forName = item.wl_people?.name || '—';
+  const imgHtml = item.image_url
+    ? `<img class="detail-img" src="${escH(item.image_url)}" alt="${escH(item.title)}">`
+    : `<div class="detail-img-ph"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
+
+  const fields = [
+    ['For',          escH(forName)],
+    ['Submitted by', escH(item.submitterName)],
+    ['Price',        item.price ? `<strong style="color:var(--blue)">${escH(item.price)}</strong>` : '—'],
+    ['Status',       item.bought
+      ? `<span style="color:var(--green);font-weight:600">Fulfilled</span>`
+      : `<span style="color:var(--muted)">Pending fulfillment</span>`],
+    ['Link',         item.url
+      ? `<a href="${escH(item.url)}" target="_blank" rel="noopener">${escH(item.url.replace(/^https?:\/\//,''))}</a>`
+      : '—'],
+    ['Description',  item.note ? escH(item.note) : '<span style="color:var(--muted)">None provided</span>'],
+    ['Submitted',    new Date(item.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})],
+  ];
+
+  const fieldsHtml = fields.map(([label, value]) =>
+    `<div class="detail-field">
+      <span class="detail-field-label">${label}</span>
+      <span class="detail-field-value">${value}</span>
+    </div>`
+  ).join('');
+
+  const btnLabel = item.bought ? 'Mark as Pending' : 'Mark as Fulfilled';
+  const btnClass = item.bought ? 'fulfilled' : 'pending';
+
+  document.getElementById('panel-title').textContent = item.title;
+  document.getElementById('panel-body').innerHTML = `
+    ${imgHtml}
+    <div class="detail-sec">
+      <div class="detail-sec-label">Item Details</div>
+      ${fieldsHtml}
+    </div>
+    <button class="fulfill-btn ${btnClass}" id="fulfill-btn" onclick="toggleFulfilled('${escH(item.id)}')">${btnLabel}</button>`;
+
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function closeDetail(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('detail-panel').classList.remove('open');
+  openItemId = null;
+}
+
+async function toggleFulfilled(itemId){
+  const item = allItems.find(i => i.id === itemId);
+  if(!item) return;
+  const newVal = !item.bought;
+  const btn = document.getElementById('fulfill-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Saving…'; }
+
+  const { error } = await sb.from('wl_items').update({ bought: newVal }).eq('id', itemId);
+  if(error){
+    if(btn){ btn.disabled = false; btn.textContent = newVal ? 'Mark as Fulfilled' : 'Mark as Pending'; }
+    toast('Error updating. Check admin policies.');
+    return;
+  }
+  item.bought = newVal;
+  toast(newVal ? 'Marked as fulfilled!' : 'Moved back to pending');
+  updateStats();
+  applyFilters();
+  // Re-render detail with updated state
+  openDetail(itemId);
+}
+
+// ── Boot ───────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
